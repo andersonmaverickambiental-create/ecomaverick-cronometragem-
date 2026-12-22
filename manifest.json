@@ -1,13 +1,13 @@
 {
-  "name": "Ecomaverick Cronometragem",
+  "name": "Ecomaverick Cronometragem 5.0",
   "short_name": "Ecomaverick",
-  "description": "Sistema de cronometragem esportiva Ecomaverick",
+  "description": "Sistema de cronometragem esportiva multiprovas Ecomaverick",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#171717",
-  "theme_color": "#171717",
+  "orientation": "any",
+  "background_color": "#151515",
+  "theme_color": "#151515",
   "lang": "pt-BR",
   "icons": [
     {
