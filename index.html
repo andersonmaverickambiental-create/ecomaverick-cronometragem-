@@ -2,1044 +2,2254 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171717">
-<link rel="manifest" href="./manifest.json">
-<title>Ecomaverick Cronometragem</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151515">
+<title>Ecomaverick Cronometragem 5.0 — Teste local</title>
 <style>
+:root{color-scheme:dark;--bg:#151515;--panel:#232323;--line:#3c3c3c;--muted:#b9b9b9;--accent:#ff7900}
 *{box-sizing:border-box}
-body{
-  margin:0;padding:16px;background:#171717;color:#fff;
-  font-family:Arial,sans-serif
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+main{max-width:1250px;margin:auto;padding:16px 20px 36px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 16px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(19px,3vw,30px);color:var(--accent);margin:0;font-weight:900;letter-spacing:1px}
+small,.muted{font-size:13px;color:var(--muted);line-height:1.45}
+h2{font-size:21px;margin:0 0 14px}
+h3{font-size:17px;margin:12px 0}
+button,input,select{font:inherit}
+button{touch-action:manipulation;background:#343434;border:1px solid #555;border-radius:9px;color:white;padding:12px 15px;font-weight:700;min-height:44px;cursor:pointer}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.primary{background:var(--accent);color:#171717;border-color:var(--accent)}
+button.danger{background:#922b2b;border-color:#bc4949}
+button.secondary{background:#343434}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+nav button[aria-current="page"]{background:var(--accent);color:#161616;border-color:var(--accent)}
+.clockbar{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.clock{font-size:clamp(30px,6vw,58px);font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1.1}
+.clocklabel{font-size:12px;letter-spacing:1px;color:#bcbcbc;margin-bottom:6px}
+.eventname{font-size:clamp(18px,3vw,27px);font-weight:800;overflow-wrap:anywhere}
+.status{display:inline-block;color:#d1d1d1;margin-top:5px;font-size:13px}
+.status.live{color:#80e6a7}
+.status.finished{color:#ffc28a}
+.panel{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:bold;color:#ddd;margin-bottom:6px}
+input,select{width:100%;min-height:44px;background:#141414;color:#fff;border:1px solid #555;border-radius:7px;padding:10px;font-size:16px}
+input[type=color]{padding:4px;height:44px;cursor:pointer}
+input:disabled,select:disabled{opacity:.55}
+.field{min-width:0}
+form .row{margin-top:12px}
+.race-list{display:grid;gap:10px;margin:12px 0}
+.race-config{border:1px solid var(--line);border-left:6px solid var(--race);background:#1b1b1b;padding:12px;border-radius:8px}
+.race-config strong{overflow-wrap:anywhere}
+.race-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:thin}
+.race-tab{flex:1 0 120px;min-width:0;border:2px solid var(--race);background:#252525;text-align:center;padding:11px 8px;overflow-wrap:anywhere}
+.race-tab[aria-selected=true]{background:var(--race);color:var(--ink);box-shadow:inset 0 0 0 1px #fff}
+.race-tab small{display:block;color:inherit;margin-top:4px;font-weight:normal}
+.race-panel{border:1px solid var(--line);border-top:5px solid var(--race);border-radius:12px;background:var(--panel);padding:16px}
+.race-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.race-title{font-size:clamp(19px,3vw,28px);font-weight:900;overflow-wrap:anywhere}
+.race-time{font-size:clamp(24px,4vw,36px);font-weight:800;font-variant-numeric:tabular-nums}
+.race-start{background:var(--race);color:var(--ink);border:2px solid var(--race)}
+.athletes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.athlete,.slot{min-height:97px;min-width:0}
+.athlete{background:var(--race);color:var(--ink);border:1px solid #ffffff40;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.athlete strong{font-size:clamp(22px,4vw,34px);font-variant-numeric:tabular-nums;line-height:1}
+.athlete span{font-size:clamp(11px,1.65vw,16px);line-height:1.18;overflow-wrap:anywhere;text-align:center}
+.athlete:disabled{opacity:.45}
+.slot{visibility:hidden;pointer-events:none}
+.latest{margin-top:12px;min-height:56px;background:#1c1c1c;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.latest strong{overflow-wrap:anywhere}
+.latest .race-dot{display:inline-block;width:10px;height:10px;background:var(--race);border-radius:50%;margin-right:5px}
+.notice{border-left:4px solid var(--accent);padding:10px 12px;background:#382b1e;border-radius:6px;font-size:14px;line-height:1.45;margin:10px 0}
+.error{background:#512020;border-color:#ff7272;white-space:pre-wrap}
+#feedback:empty{display:none}
+#feedback{position:sticky;bottom:6px;z-index:4;margin-bottom:0;pointer-events:none}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+th{color:#ff9a4d;white-space:nowrap}
+td{overflow-wrap:anywhere}
+td button{padding:8px 10px;min-height:39px;font-size:13px}
+.time{font-variant-numeric:tabular-nums;white-space:nowrap}
+details{border:1px solid var(--line);background:#1c1c1c;border-radius:8px;margin:8px 0;padding:10px}
+summary{font-weight:700;cursor:pointer;padding:4px 0}
+.hide{display:none!important}
+.right{text-align:right}
+.foot{margin-top:15px;text-align:center;color:#a5a5a5;font-size:12px}
+@media(max-width:650px){
+ main{padding:10px 9px 24px}
+ header{padding-bottom:10px}
+ nav{gap:3px}
+ nav button{font-size:10px;padding:8px 2px}
+ .clockbar{padding:12px;gap:8px}
+ .race-panel,.panel{padding:10px}
+ .athletes{gap:5px}
+ .athlete,.slot{min-height:82px}
+ .race-tab{flex-basis:100px}
+ .athlete span{font-size:10px}
+ .clock{font-size:clamp(23px,6vw,44px)}
 }
-.container{max-width:900px;margin:auto}
-header{text-align:center;padding:15px 0}
-h1{color:#ff7900;margin:5px 0;font-size:27px}
-.subtitulo{color:#bbb;font-size:13px}
-h2{color:#ff7900;font-size:19px;margin-top:25px}
-.card{
-  background:#252525;border:1px solid #444;border-radius:12px;
-  padding:15px;margin:14px 0
-}
-.timer{
-  font-size:46px;font-weight:bold;text-align:center;
-  color:#ff7900;padding:15px 0;font-variant-numeric:tabular-nums
-}
-button{
-  background:#ff7900;color:#171717;border:0;border-radius:8px;
-  padding:12px 15px;font-size:14px;font-weight:bold;
-  margin:4px;cursor:pointer
-}
-button.sec{background:#444;color:white}
-button.danger{background:#a83224;color:white}
-button.green{background:#16834a;color:white}
-button:disabled{opacity:.4;cursor:not-allowed}
-input,select{
-  width:100%;padding:12px;margin:5px 0 10px;
-  border-radius:7px;border:1px solid #555;
-  background:#151515;color:white;font-size:15px
-}
-label{font-size:13px;color:#ccc}
-.grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));
-  gap:8px
-}
-.atleta{
-  background:#333;color:white;border:1px solid #555;
-  padding:12px 5px;min-height:65px
-}
-.atleta strong{display:block;font-size:19px;color:#ff7900}
-.atleta small{display:block;margin-top:5px}
-.linha{
-  display:flex;justify-content:space-between;gap:10px;
-  align-items:center;padding:10px 3px;border-bottom:1px solid #444;
-  font-size:14px
-}
-.linha select{width:115px;margin:0;padding:7px}
-.resultado{font-variant-numeric:tabular-nums}
-.info{color:#bbb;font-size:13px;line-height:1.5}
-.status{color:#ff7900;font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 5px;border-bottom:1px solid #444;text-align:left}
-th{color:#ff7900}
-.tabela{overflow-x:auto}
-.oculto{display:none}
-.aviso{
-  padding:10px;background:#382b1e;border-left:4px solid #ff7900;
-  border-radius:5px;font-size:13px;line-height:1.5
+@media(max-width:360px){
+ .clockbar{grid-template-columns:1fr}
+ .athlete,.slot{min-height:74px}
 }
 </style>
 </head>
-
 <body>
-<div class="container">
-
+<main>
 <header>
+ <div>
   <h1>ECOMAVERICK</h1>
-  <div class="subtitulo">SISTEMA DE CRONOMETRAGEM ESPORTIVA — VERSÃO 4.0</div>
+  <small>CRONOMETRAGEM ESPORTIVA · V5.0</small>
+ </div>
+ <small id="saveStatus">Modo local</small>
 </header>
 
-<div class="card">
-  <label>EVENTO ATUAL</label>
-  <h2 id="nomeEvento" style="margin:5px 0">Evento Ecomaverick</h2>
-  <div class="info" id="situacaoEvento">Evento em andamento</div>
+<nav aria-label="Áreas do sistema" id="nav">
+ <button data-page="evento">EVENTO</button>
+ <button data-page="atletas">ATLETAS</button>
+ <button data-page="largadas">LARGADAS</button>
+ <button data-page="cronometro" aria-current="page">CHEGADA</button>
+ <button data-page="resultados">RESULTADOS</button>
+</nav>
 
-  <div class="timer" id="relogio">00:00:00</div>
+<section class="clockbar" aria-label="Cronômetro geral">
+ <div>
+  <div class="clocklabel">EVENTO ATUAL</div>
+  <div class="eventname" id="eventName"></div>
+  <div id="eventStatus" class="status"></div>
+ </div>
+ <div class="right">
+  <div class="clocklabel">CRONÔMETRO GERAL</div>
+  <div class="clock" id="masterClock">00:00:00.00</div>
+  <small id="clockWall"></small>
+ </div>
+</section>
 
-  <div style="text-align:center">
-    <button onclick="iniciar()">INICIAR</button>
-    <button class="sec" onclick="parar()">PAUSAR</button>
-    <button class="sec" onclick="zerar()">ZERAR TEMPO</button>
-  </div>
+<div id="content"></div>
 
-  <div style="text-align:center;margin-top:10px">
-    <button class="danger" onclick="finalizarEvento()">FINALIZAR EVENTO</button>
-    <button class="green" onclick="novoEvento()">INICIAR NOVO EVENTO</button>
-  </div>
+<div id="feedback" role="status" aria-live="polite" class="notice"></div>
+
+<div class="foot">
+ Dados salvos neste navegador · Um operador · Versão de testes locais
 </div>
-
-<div class="card">
-  <h2>Cadastro de atletas</h2>
-<div class="card">
-  <h2>Resultados on-line</h2>
-
-  <p class="info">
-    Publique os resultados para que atletas e público acompanhem
-    a competição pelo celular ou pela televisão.
-  </p>
-
-  <button class="green" onclick="publicarResultados()">
-    PUBLICAR RESULTADOS
-  </button>
-
-  <div id="statusPublicacao" class="info">
-    Resultados ainda não publicados.
-  </div>
-</div>
-  <label>Número do atleta</label>
-  <input id="numero" type="number" min="1" max="9999" placeholder="Ex.: 25">
-
-  <label>Nome do atleta</label>
-  <input id="nome" type="text" placeholder="Nome completo">
-<label>Sexo</label>
-<select id="sexo">
-  <option value="">Selecione o sexo</option>
-  <option value="Masculino">Masculino</option>
-  <option value="Feminino">Feminino</option>
-</select>
-  <label>Faixa etária</label>
-  <select id="faixa">
-    <option value="">Selecione a faixa etária</option>
-    <option value="F(1)">F(1) — 14 a 19 anos</option>
-    <option value="F(2)">F(2) — 20 a 29 anos</option>
-    <option value="F(3)">F(3) — 30 a 39 anos</option>
-    <option value="F(4)">F(4) — 40 a 49 anos</option>
-    <option value="F(5)">F(5) — 50 a 59 anos</option>
-    <option value="F(6)">F(6) — 60 a 69 anos</option>
-    <option value="F(7)">F(7) — 70 a 79 anos</option>
-    <option value="Não informada">Não informada</option>
-  </select>
-
-  <button onclick="cadastrar()">CADASTRAR ATLETA</button>
-  <div class="info" id="totalAtletas"></div>
-</div>
-
-<div class="card">
-  <h2>Atletas aguardando chegada</h2>
-  <p class="info">Toque no número do atleta para registrar sua chegada. O cronômetro precisa estar iniciado.</p>
-  <div class="grid" id="listaAtletas"></div>
-</div>
-
-<div class="card">
-  <h2>Classificação geral</h2>
-  <div class="tabela" id="classificacao"></div>
-  <button onclick="exportar()">EXPORTAR RESULTADOS CSV</button>
-  <button class="sec" onclick="desfazer()">DESFAZER ÚLTIMA CHEGADA</button>
-</div>
-
-<div class="card">
-  <h2>Classificação por faixa etária</h2>
-  <div id="classificacaoFaixas"></div>
-</div>
-
-<div class="card">
-  <h2>Histórico de eventos</h2>
-  <div id="historico"></div>
-</div>
-
-<div class="card">
-  <h2>Backup e segurança</h2>
-  <p class="aviso">
-    Os dados ficam armazenados neste navegador e neste dispositivo.
-    Exporte os resultados em CSV ao terminar cada prova e guarde uma cópia.
-    Não limpe os dados do navegador durante o evento.
-  </p>
-</div>
-
-</div>
+</main>
 
 <script>
-const CHAVE = "ecomaverick_dados_v3";
-  const URL_PUBLICACAO =
-"https://script.google.com/macros/s/AKfycbwauXauTb8UE2Wu9QlUD-7zHPi4HDQ9D6eFVAhwvY9SYC1r-C66L4S_V0n2ovsLWKYc-Q/exec";
+"use strict";
 
-const URL_RESULTADOS =
-"https://andersonmaverickambiental-create.github.io/ecomaverick-cronometragem-/resultados.html";
-const CHAVE_ANTIGA = "ecomaverick_dados_v2";
+const KEY="ecomaverick_dados_v5_teste";
 
-const FAIXAS = [
-  "F(1)","F(2)","F(3)","F(4)","F(5)","F(6)","F(7)"
+const OLD_KEYS=[
+ "ecomaverick_dados_v3",
+ "ecomaverick_dados_v2"
 ];
 
-function novoEstado(){
-  return {
-    eventoAtual:{
-      id:Date.now(),
-      nome:"Evento Ecomaverick",
-      dataCriacao:new Date().toISOString(),
-      finalizado:false
-    },
-    atletas:[],
-    chegadas:[],
-    historicoEventos:[],
-    inicio:null,
-    acumulado:0,
-    rodando:false,
-    eventoFinalizado:false
+const FAIXAS=[
+ "F(1)","F(2)","F(3)","F(4)",
+ "F(5)","F(6)","F(7)","Não informada"
+];
+
+const IDADES=[
+ "14 a 19","20 a 29","30 a 39",
+ "40 a 49","50 a 59","60 a 69",
+ "70 a 79",""
+];
+
+const SEXOS=[
+ "Masculino","Feminino","Não informado"
+];
+
+const COLORS=[
+ "#a92c31","#177c43","#245da8",
+ "#8b47a5","#d67913","#267f89"
+];
+
+const $=id=>document.getElementById(id);
+
+const clone=x=>JSON.parse(JSON.stringify(x));
+
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+}[c]));
+
+const color=x=>/^#[0-9a-f]{6}$/i.test(x)?x:COLORS[0];
+
+function ink(c){
+ const rgb=color(c).slice(1).match(/../g)
+ .map(x=>parseInt(x,16)/255)
+ .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+
+ return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179
+ ?"#111111":"#ffffff";
+}
+
+const style=p=>'--race:'+color(p.cor)+';--ink:'+ink(p.cor);
+
+const fmt=ms=>{
+ ms=Math.max(0,Math.floor(Number(ms)||0));
+ const t=Math.floor(ms/1000);
+
+ return [
+  Math.floor(t/3600),
+  Math.floor(t/60)%60,
+  t%60
+ ].map(x=>String(x).padStart(2,"0")).join(":")
+ +"."+String(Math.floor(ms%1000/10)).padStart(2,"0");
+};
+
+const when=x=>x?new Date(x).toLocaleString("pt-BR"):"—";
+const bib=x=>String(x).padStart(3,"0");
+const km=p=>p.distancia==null?"Distância não informada":Number(p.distancia).toLocaleString("pt-BR")+" km";
+const sortTime=(a,b)=>Number(a.tempo)-Number(b.tempo);
+
+const options=(values,selected)=>values.map((v,i)=>
+ '<option value="'+esc(v)+'"'+
+ (v===selected?' selected':'')+'>'+
+ esc(v+(values===FAIXAS&&IDADES[i]?" — "+IDADES[i]+" anos":""))+
+ '</option>'
+).join("");
+
+function newEvent(nome="Evento Ecomaverick",data="",local=""){
+ return {
+  id:Date.now(),
+  nome,
+  data,
+  local,
+  provas:[],
+  atletas:[],
+  chegadas:[],
+  inicio:null,
+  acumulado:0,
+  finalizado:false,
+  proximoId:1,
+  usados:[]
+ };
+}
+
+function blank(){
+ return {
+  schema:5,
+  evento:newEvent(),
+  historico:[],
+  migradoDe:null
+ };
+}
+
+function allAthletes(e){
+ return [...e.atletas,...e.chegadas];
+}
+
+/* MIGRAÇÃO DA VERSÃO ANTERIOR */
+
+function legacyEvent(src,meta=src){
+
+ const started=Boolean(
+  src.rodando||
+  src.inicio||
+  Number(src.acumulado||src.tempoTotal)||
+  src.chegadas?.length
+ );
+
+ const oldRace={
+  id:1,
+  nome:"Prova única (versão anterior)",
+  distancia:null,
+  cor:COLORS[0],
+  de:1,
+  ate:9999,
+  largada:started?0:null,
+  horarioLargada:src.inicio?new Date(src.inicio).toISOString():null,
+  legado:true
+ };
+
+ const convert=a=>({
+  ...a,
+  provaId:1,
+  numero:Number(a.numero),
+  sexo:a.sexo||"Não informado",
+  faixaEtaria:a.faixaEtaria||"Não informada"
+ });
+
+ const a=(src.atletas||[]).map(convert);
+ const c=(src.chegadas||[]).map(convert);
+
+ return {
+  id:meta.id||Date.now(),
+  nome:meta.nome||"Evento anterior",
+  data:meta.data||"",
+  local:meta.local||"",
+  dataCriacao:meta.dataCriacao,
+  provas:[oldRace],
+  atletas:a,
+  chegadas:c,
+  inicio:src.rodando&&!src.eventoFinalizado&&!meta.finalizado
+   ?Number(src.inicio)||null:null,
+  acumulado:Number(src.acumulado??src.tempoTotal??0),
+  finalizado:!!(src.eventoFinalizado||meta.finalizado||meta.dataFinalizacao),
+  dataFinalizacao:meta.dataFinalizacao,
+  proximoId:2,
+  usados:[...a,...c].map(x=>x.numero),
+  legado:true
+ };
+}
+
+function load(){
+
+ const raw=localStorage.getItem(KEY);
+
+ if(raw){
+
+  const saved=JSON.parse(raw);
+
+  if(
+   saved.schema!==5||
+   !saved.evento||
+   !Array.isArray(saved.evento.provas)||
+   !Array.isArray(saved.evento.atletas)||
+   !Array.isArray(saved.evento.chegadas)||
+   !Array.isArray(saved.historico)
+  ){
+   throw Error("O arquivo de dados 5.0 não tem a estrutura esperada.");
+  }
+
+  return saved;
+ }
+
+ for(const key of OLD_KEYS){
+
+  const data=localStorage.getItem(key);
+
+  if(!data)continue;
+
+  const old=JSON.parse(data);
+
+  const state={
+   schema:5,
+   evento:legacyEvent(old,old.eventoAtual||old),
+   historico:(old.historicoEventos||[]).map(x=>legacyEvent(x,x)),
+   migradoDe:key
   };
+
+  localStorage.setItem(KEY,JSON.stringify(state));
+
+  return state;
+ }
+
+ const state=blank();
+
+ localStorage.setItem(KEY,JSON.stringify(state));
+
+ return state;
 }
 
-function carregarDados(){
-  const salvo = localStorage.getItem(CHAVE);
+let state;
+let page="cronometro";
+let selectedRace=null;
+let editingRace=null;
+let editingAthlete=null;
+let editingResult=null;
+let feedbackTimer;
 
-  if(salvo){
-    try{
-      const d = JSON.parse(salvo);
-      d.atletas = d.atletas || [];
-      d.chegadas = d.chegadas || [];
-      d.historicoEventos = d.historicoEventos || [];
-      d.eventoAtual = d.eventoAtual || novoEstado().eventoAtual;
-      d.eventoFinalizado = !!d.eventoFinalizado;
-      d.acumulado = Number(d.acumulado || 0);
-      d.rodando = !!d.rodando;
-      d.inicio = d.inicio || null;
-      return d;
-    }catch(e){}
-  }
+let blocked=false;
 
-  // Migração dos dados da versão 2.0
-  const antigo = localStorage.getItem(CHAVE_ANTIGA);
-
-  if(antigo){
-    try{
-      const a = JSON.parse(antigo);
-      const d = novoEstado();
-
-      d.atletas = (a.atletas || []).map(x=>({
-        numero:x.numero,
-        nome:x.nome,
-        faixaEtaria:x.faixaEtaria || "Não informada"
-      }));
-
-      d.chegadas = (a.chegadas || []).map(x=>({
-        ...x,
-        faixaEtaria:x.faixaEtaria || "Não informada"
-      }));
-
-      d.inicio = a.inicio || null;
-      d.acumulado = Number(a.acumulado || 0);
-      d.rodando = !!a.rodando;
-
-      if(d.rodando && d.inicio){
-        // Mantém o cronômetro anterior em funcionamento.
-      }
-
-      localStorage.setItem(CHAVE,JSON.stringify(d));
-      return d;
-    }catch(e){}
-  }
-
-  return novoEstado();
+try{
+ state=load();
+}catch(err){
+ state=blank();
+ blocked=true;
 }
 
-let dados = carregarDados();
-
-function salvar(){
-  localStorage.setItem(CHAVE,JSON.stringify(dados));
+function currentEvent(){
+ return state.evento;
 }
 
-function formatarTempo(ms){
-  ms = Math.max(0,ms);
-  const total = Math.floor(ms/1000);
-  const h = Math.floor(total/3600);
-  const m = Math.floor((total%3600)/60);
-  const s = total%60;
-  const cent = Math.floor((ms%1000)/10);
-
-  return String(h).padStart(2,"0")+":"+
-         String(m).padStart(2,"0")+":"+
-         String(s).padStart(2,"0")+"."+ 
-         String(cent).padStart(2,"0");
+function ordered(e=currentEvent()){
+ return [...e.provas].sort(
+  (a,b)=>(b.distancia??-1)-(a.distancia??-1)||a.id-b.id
+ );
 }
 
-function tempoAtual(){
-  if(dados.rodando && dados.inicio){
-    return dados.acumulado + (Date.now()-dados.inicio);
-  }
-  return dados.acumulado;
+function race(id,e=currentEvent()){
+ return e.provas.find(p=>p.id===Number(id));
 }
 
-function atualizarRelogio(){
-  document.getElementById("relogio").textContent =
-    formatarTempo(tempoAtual());
+function currentRace(){
+ return race(selectedRace)||ordered()[0]||null;
 }
 
-function iniciar(){
-  if(dados.eventoFinalizado){
-    alert("Este evento já foi finalizado. Inicie um novo evento.");
-    return;
-  }
-
-  if(dados.rodando) return;
-
-  dados.inicio = Date.now();
-  dados.rodando = true;
-  salvar();
-  atualizar();
+function started(e=currentEvent()){
+ return e.provas.some(p=>p.largada!==null);
 }
 
-function parar(){
-  if(!dados.rodando) return;
+/* CRONÔMETRO GERAL */
 
-  dados.acumulado += Date.now()-dados.inicio;
-  dados.inicio = null;
-  dados.rodando = false;
-  salvar();
-  atualizar();
+function elapsed(e=currentEvent(),now=Date.now()){
+
+ return Math.max(
+  0,
+  Math.floor(Number(e.acumulado)||0)+
+  (e.inicio!==null?Math.max(0,now-e.inicio):0)
+ );
+
 }
 
-function zerar(){
-  if(dados.eventoFinalizado) return;
+function raceElapsed(p){
 
-  if(!confirm("Deseja zerar o cronômetro? As chegadas já registradas serão mantidas.")) return;
+ return p.largada===null
+  ?0
+  :Math.max(0,elapsed()-p.largada);
 
-  dados.inicio = null;
-  dados.acumulado = 0;
-  dados.rodando = false;
-  salvar();
-  atualizar();
 }
 
-function cadastrar(){
-  if(dados.eventoFinalizado){
-    alert("O evento foi finalizado. Inicie um novo evento para cadastrar atletas.");
-    return;
+function message(s,error=false){
+
+ clearTimeout(feedbackTimer);
+
+ $("feedback").className="notice"+(error?" error":"");
+
+ $("feedback").textContent=s;
+
+ if(!error){
+  feedbackTimer=setTimeout(()=>{
+   $("feedback").textContent="";
+  },4500);
+ }
+
+}
+
+function commit(fn){
+
+ if(blocked){
+
+  message(
+   "O armazenamento está indisponível. Não registre chegadas.",
+   true
+  );
+
+  return false;
+ }
+
+ const previous=clone(state);
+
+ try{
+
+  fn();
+
+  localStorage.setItem(KEY,JSON.stringify(state));
+
+  $("saveStatus").textContent="✓ Salvo neste dispositivo";
+
+  return true;
+
+ }catch(err){
+
+  state=previous;
+
+  message(
+   "Não foi possível salvar: "+err.message+
+   ". Nenhuma alteração foi aplicada.",
+   true
+  );
+
+  return false;
+ }
+}
+
+function fail(s){
+ message(s,true);
+ return false;
+}
+
+function safeEdit(){
+ return !currentEvent().finalizado;
+}
+
+function editableConfig(){
+ return safeEdit()&&!started();
+}
+
+function switchPage(p){
+
+ page=p;
+
+ editingRace=null;
+ editingAthlete=null;
+ editingResult=null;
+
+ render();
+}
+
+function activeId(){
+
+ const p=currentRace();
+
+ selectedRace=p?.id??null;
+
+ return selectedRace;
+}
+
+function clockTick(){
+
+ $("masterClock").textContent=fmt(elapsed());
+
+ $("clockWall").textContent=new Date().toLocaleTimeString("pt-BR");
+
+ const p=currentRace();
+
+ if($("raceClock")&&p){
+
+  $("raceClock").textContent=
+   p.largada===null?"00:00:00.00":fmt(raceElapsed(p));
+
+ }
+}
+
+function render(){
+
+ if(blocked){
+
+  $("content").innerHTML=
+   '<section class="panel notice error">'+
+   '<h2>Dados não carregados</h2>'+
+   'Não foi possível ler ou gravar os dados locais. '+
+   'Nenhum dado anterior foi apagado. '+
+   'Não use para cronometrar. Verifique o armazenamento do navegador.'+
+   '</section>';
+
+  document.querySelectorAll("#nav button")
+   .forEach(b=>b.disabled=true);
+
+  return;
+ }
+
+ activeId();
+
+ const e=currentEvent();
+
+ $("eventName").textContent=e.nome;
+
+ $("eventStatus").className="status"+
+  (e.finalizado?" finished":e.inicio!==null?" live":"");
+
+ $("eventStatus").textContent=
+  e.finalizado?"● Evento finalizado":
+  e.inicio!==null?"● Cronometragem em andamento":
+  started()?"● Cronômetro legado pausado":
+  "● Aguardando primeira largada";
+
+ document.querySelectorAll("#nav button").forEach(b=>
+  b.getAttribute("data-page")===page
+  ?b.setAttribute("aria-current","page")
+  :b.removeAttribute("aria-current")
+ );
+
+ $("content").innerHTML=
+  page==="evento"?eventPage():
+  page==="atletas"?athletePage():
+  page==="largadas"?startsPage():
+  page==="resultados"?resultsPage():
+  arrivalPage();
+
+ clockTick();
+}
+
+/* ABAS COLORIDAS DAS PROVAS */
+
+function raceTabs(){
+
+ const ps=ordered();
+
+ return ps.length?
+  '<div class="race-tabs" role="tablist" aria-label="Provas">'+
+  ps.map(p=>
+   '<button role="tab" class="race-tab" style="'+style(p)+
+   '" aria-selected="'+(p.id===selectedRace)+
+   '" data-race="'+p.id+'">'+esc(p.nome)+
+   '<small>'+esc(km(p))+' · '+
+   currentEvent().atletas.filter(a=>a.provaId===p.id).length+
+   ' pendentes</small></button>'
+  ).join("")+
+  '</div>':'';
+}
+
+/* CONFIGURAÇÃO DO EVENTO E DAS PROVAS */
+
+function eventPage(){
+
+ const e=currentEvent();
+ const p=race(editingRace);
+ const locked=!editableConfig();
+ const nextColor=COLORS[e.provas.length%COLORS.length];
+
+ const disable=locked?" disabled":"";
+
+ return `
+ <section class="panel">
+
+  <div class="row between">
+   <h2>Configuração do evento</h2>
+   <button class="primary" data-action="newEvent" ${!e.finalizado?'disabled':''}>
+    NOVO EVENTO
+   </button>
+  </div>
+
+  <form id="eventForm">
+   <div class="cols">
+
+    <div class="field">
+     <label for="evName">Nome do evento</label>
+     <input id="evName" required maxlength="100"
+      value="${esc(e.nome)}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="evDate">Data</label>
+     <input id="evDate" type="date"
+      value="${esc(e.data)}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="evLocation">Local</label>
+     <input id="evLocation" maxlength="100"
+      value="${esc(e.local)}" ${disable}>
+    </div>
+
+   </div>
+
+   <div class="row">
+    <button class="primary" ${disable}>SALVAR EVENTO</button>
+   </div>
+
+  </form>
+
+  ${state.migradoDe?
+   '<p class="muted">Cópia dos dados da versão anterior carregada. O armazenamento original não foi modificado.</p>':''}
+
+  ${locked?
+   '<p class="notice">Configuração bloqueada após a primeira largada ou finalização.</p>':''}
+
+ </section>
+
+ <section class="panel">
+
+  <h2>${p?"Editar prova":"Cadastrar prova"}</h2>
+
+  <form id="raceForm">
+
+   <div class="cols">
+
+    <div class="field">
+     <label for="rName">Nome da prova</label>
+     <input id="rName" maxlength="65" required
+      placeholder="Ex.: Rocky Biker PRO"
+      value="${esc(p?.nome||"")}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="rDist">Distância (km)</label>
+     <input id="rDist" type="number" min="0.001"
+      step="any" required placeholder="45"
+      value="${esc(p?.distancia??"")}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="rColor">Cor</label>
+     <input id="rColor" type="color"
+      value="${color(p?.cor||nextColor)}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="rMin">Número inicial</label>
+     <input id="rMin" type="number" min="1" max="9999"
+      required placeholder="910"
+      value="${esc(p?.de??"")}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="rMax">Número final</label>
+     <input id="rMax" type="number" min="1" max="9999"
+      required placeholder="999"
+      value="${esc(p?.ate??"")}" ${disable}>
+    </div>
+
+   </div>
+
+   <div class="row">
+    <button class="primary" ${disable}>
+     ${p?"SALVAR ALTERAÇÕES":"ADICIONAR PROVA"}
+    </button>
+
+    ${p?'<button type="button" data-action="cancelRace">CANCELAR</button>':''}
+   </div>
+
+  </form>
+
+  <div class="race-list">
+
+   ${e.provas.length?ordered().map(p=>`
+    <div class="race-config" style="${style(p)}">
+
+     <div class="row between">
+
+      <div>
+       <strong>${esc(p.nome)}</strong><br>
+       <small>
+        ${esc(km(p))} · Nº ${bib(p.de)} a ${bib(p.ate)}
+        · ${allAthletes(e).filter(a=>a.provaId===p.id).length} atletas
+       </small>
+      </div>
+
+      <div class="row">
+       <button data-action="editRace" data-id="${p.id}" ${disable}>
+        EDITAR
+       </button>
+       <button class="danger" data-action="deleteRace"
+        data-id="${p.id}" ${disable}>
+        EXCLUIR
+       </button>
+      </div>
+
+     </div>
+    </div>
+   `).join(""):'<p class="muted">Nenhuma prova cadastrada. Crie a primeira para começar.</p>'}
+
+  </div>
+
+  <small>
+   Ordem sugerida de largada: maior distância primeiro.
+   As faixas de números não podem se sobrepor.
+  </small>
+
+ </section>
+
+ <section class="panel">
+
+  <h2>Encerramento e segurança</h2>
+
+  <div class="row">
+
+   <button class="danger" data-action="finish"
+    ${e.finalizado?'disabled':''}>
+    FINALIZAR EVENTO
+   </button>
+
+   <button data-action="backup">
+    BAIXAR BACKUP JSON
+   </button>
+
+  </div>
+
+  <p class="muted">
+   O backup inclui atletas, tempos de largada,
+   chegadas e histórico. Não limpe os dados do navegador.
+  </p>
+
+ </section>`;
+}
+
+/* NUMERAÇÃO AUTOMÁTICA */
+
+function raceSelect(selected){
+
+ return ordered().map(p=>
+
+  '<option value="'+p.id+'"'+
+  (p.id===Number(selected)?" selected":"")+'>'+
+  esc(p.nome+" · "+km(p))+
+  '</option>'
+
+ ).join("");
+}
+
+function nextNumber(p,e=currentEvent()){
+
+ let used=new Set([
+  ...(e.usados||[]),
+  ...allAthletes(e).map(a=>a.numero)
+ ].map(Number));
+
+ for(let i=p.de;i<=p.ate;i++){
+
+  if(!used.has(i))return i;
+
+ }
+
+ return "";
+}
+
+/* CADASTRO DOS ATLETAS */
+
+function athletePage(){
+
+ const e=currentEvent();
+ const p=currentRace();
+
+ const a=editingAthlete===null?
+  null:e.atletas.find(x=>x.numero===editingAthlete);
+
+ const ap=a?race(a.provaId):p;
+
+ if(!p){
+
+  return `
+   <section class="panel">
+    <h2>Cadastro de atletas</h2>
+    <p>Cadastre pelo menos uma prova primeiro.</p>
+    <button class="primary" data-page="evento">
+     CADASTRAR PROVA
+    </button>
+   </section>`;
+ }
+
+ const disable=e.finalizado?" disabled":"";
+
+ return `
+
+ <section class="panel">
+
+  <h2>${a?"Corrigir atleta":"Cadastrar atleta"}</h2>
+
+  <form id="athleteForm">
+
+   <div class="cols">
+
+    <div class="field">
+     <label for="aRace">Prova</label>
+     <select id="aRace" ${disable}>
+      ${raceSelect(ap.id)}
+     </select>
+    </div>
+
+    <div class="field">
+     <label for="aNumber">Número (automático, editável)</label>
+     <input id="aNumber" type="number" required
+      min="1" max="9999"
+      value="${a?a.numero:nextNumber(ap)}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="aName">Nome completo</label>
+     <input id="aName" required maxlength="120"
+      value="${esc(a?.nome||"")}" ${disable}>
+    </div>
+
+    <div class="field">
+     <label for="aSex">Sexo</label>
+     <select id="aSex" required ${disable}>
+      <option value="">Selecione</option>
+      ${options(SEXOS,a?.sexo)}
+     </select>
+    </div>
+
+    <div class="field">
+     <label for="aAge">Faixa etária</label>
+     <select id="aAge" required ${disable}>
+      <option value="">Selecione</option>
+      ${options(FAIXAS,a?.faixaEtaria)}
+     </select>
+    </div>
+
+   </div>
+
+   <div class="row">
+
+    <button class="primary" ${disable}>
+     ${a?"SALVAR ATLETA":"CADASTRAR ATLETA"}
+    </button>
+
+    ${a?'<button type="button" data-action="cancelAthlete">CANCELAR</button>':''}
+
+   </div>
+
+  </form>
+
+ </section>
+
+ ${raceTabs()}
+
+ <section class="panel">
+
+  <div class="row between">
+
+   <h2>Atletas · ${esc(p.nome)}</h2>
+
+   <small>
+    ${e.atletas.filter(x=>x.provaId===p.id).length} pendentes
+    · ${e.chegadas.filter(x=>x.provaId===p.id).length} chegadas
+   </small>
+
+  </div>
+
+  ${tableAthletes(
+   e.atletas.filter(x=>x.provaId===p.id)
+   .sort((a,b)=>a.numero-b.numero),
+   false,!e.finalizado
+  )}
+
+ </section>`;
+}
+
+/* PAINEL DE LARGADAS */
+
+function startsPage(){
+
+ const e=currentEvent();
+
+ return `
+
+ <section class="panel">
+
+  <h2>Largadas</h2>
+
+  <p class="muted">
+   A primeira largada inicia o cronômetro geral.
+   As seguintes gravam a defasagem sem parar o relógio.
+  </p>
+
+  ${e.inicio===null&&started()&&!e.finalizado?`
+   <p class="notice">
+    Evento migrado com cronômetro pausado. Retome para continuar.
+   </p>
+   <button class="primary" data-action="resume">
+    RETOMAR CRONÔMETRO LEGADO
+   </button>`:''}
+
+  <div class="race-list">
+
+   ${ordered().length?ordered().map(p=>`
+
+    <div class="race-config" style="${style(p)}">
+
+     <div class="row between">
+
+      <div>
+
+       <strong>${esc(p.nome)}</strong><br>
+
+       <small>
+        ${esc(km(p))}
+        · ${e.atletas.filter(a=>a.provaId===p.id).length} aguardando
+       </small><br>
+
+       <small>
+        ${p.largada===null?
+         "Aguardando largada":
+         "Largada: "+when(p.horarioLargada)+" · +"+fmt(p.largada)}
+       </small>
+
+      </div>
+
+      <button class="race-start"
+       data-action="start"
+       data-id="${p.id}"
+       ${e.finalizado||p.largada!==null||(started()&&e.inicio===null)?"disabled":""}>
+
+       ${p.largada!==null?
+        "LARGADA REGISTRADA":
+        !started()?"INICIAR GERAL + LARGADA":"REGISTRAR LARGADA"}
+
+      </button>
+
+     </div>
+
+    </div>
+
+   `).join(""):'<p class="muted">Cadastre as provas em Evento.</p>'}
+
+  </div>
+
+ </section>`;
+}
+
+/* CENTRAL DE CHEGADA
+   BOTÕES COLORIDOS — QUATRO POR LINHA */
+
+function arrivalPage(){
+
+ const e=currentEvent();
+ const p=currentRace();
+
+ if(!p){
+
+  return `
+   <section class="panel">
+    <h2>Central de chegada</h2>
+    <div class="notice">
+     Configure o evento e as provas antes de cronometrar.
+    </div>
+    <button class="primary" data-page="evento">
+     CONFIGURAR EVENTO
+    </button>
+   </section>`;
+
+ }
+
+ const pend=e.atletas.filter(x=>x.provaId===p.id);
+
+ const finished=e.chegadas.filter(x=>x.provaId===p.id);
+
+ const map=new Map(pend.map(x=>[x.numero,x]));
+
+ // Mantém a posição vazia do atleta que já chegou.
+ // Evita registrar outro atleta em um toque duplo acidental.
+
+ const slots=[...pend,...finished].sort(
+  (a,b)=>a.numero-b.numero
+ );
+
+ const can=
+  p.largada!==null&&
+  e.inicio!==null&&
+  !e.finalizado;
+
+ const latest=e.chegadas[e.chegadas.length-1];
+
+ const lp=latest&&race(latest.provaId);
+
+ return `
+
+ ${raceTabs()}
+
+ <section class="race-panel" style="${style(p)}">
+
+  <div class="race-head">
+
+   <div>
+
+    <div class="race-title">
+
+     ${esc(p.nome)}
+     <span class="muted">${esc(km(p))}</span>
+
+    </div>
+
+    <small>
+     ${pend.length} pendentes · ${finished.length} chegadas
+     ${p.largada!==null?
+      ' · Largada +'+fmt(p.largada):
+      ' · Aguardando largada'}
+    </small>
+
+   </div>
+
+   <div class="right">
+
+    <div class="clocklabel">TEMPO DA PROVA</div>
+    <div class="race-time" id="raceClock">${fmt(raceElapsed(p))}</div>
+
+   </div>
+
+  </div>
+
+  ${e.finalizado?
+
+   '<div class="notice">Evento finalizado. Chegadas bloqueadas.</div>':
+
+   p.largada===null?`
+
+    <div class="row" style="margin-top:10px">
+
+     <button class="race-start" data-action="start" data-id="${p.id}"
+      ${started()&&e.inicio===null?"disabled":""}>
+
+      ${started()?"REGISTRAR LARGADA":"INICIAR GERAL + LARGADA"}
+
+     </button>
+
+    </div>`:
+
+   !can?'<div class="notice">Retome o cronômetro legado em Largadas.</div>':''}
+
+  ${pend.length?`
+
+   <div class="athletes">
+
+    ${slots.map(x=>map.has(x.numero)?`
+
+     <button class="athlete"
+      data-action="arrive"
+      data-id="${x.numero}"
+      ${!can?"disabled":""}
+      aria-label="Chegada do atleta ${bib(x.numero)} ${esc(x.nome)}">
+
+      <strong>${bib(x.numero)}</strong>
+
+      <span>${esc(x.nome)}</span>
+
+     </button>
+
+    `:'<div class="slot" aria-hidden="true"></div>').join("")}
+
+   </div>`:
+
+   '<p class="notice">'+
+   (finished.length?
+    'Todos os atletas desta prova chegaram.':
+    'Nenhum atleta cadastrado nesta prova.')+
+   '</p>'}
+
+ </section>
+
+ <div class="latest row between" style="${lp?style(lp):""}">
+
+  <div>
+
+   <small>ÚLTIMA CHEGADA DO EVENTO</small><br>
+
+   ${latest?`
+    <strong>
+     <span class="race-dot"></span>
+     ${bib(latest.numero)} — ${esc(latest.nome)}
+    </strong>
+    <span class="time">${fmt(latest.tempo)}</span><br>
+    <small>${esc(lp?.nome||"Prova")}</small>
+   `:'<span class="muted">Aguardando chegada</span>'}
+
+  </div>
+
+  <button data-action="undo"
+   ${!latest||e.finalizado?"disabled":""}>
+   ↶ DESFAZER ÚLTIMA
+  </button>
+
+ </div>`;
+}
+
+/* TABELAS E CLASSIFICAÇÃO */
+
+function tableAthletes(list,withTime=false,edit=false){
+
+ if(!list.length){
+
+  return '<p class="muted">Nenhum atleta nesta lista.</p>';
+
+ }
+
+ return `
+
+ <div class="table-wrap">
+
+  <table>
+
+   <thead>
+    <tr>
+     ${withTime?'<th>Pos.</th>':''}
+     <th>Nº</th>
+     <th>Atleta</th>
+     <th>Sexo</th>
+     <th>Faixa</th>
+     ${withTime?'<th>Tempo</th>':''}
+     ${edit?'<th>Ações</th>':''}
+    </tr>
+   </thead>
+
+   <tbody>
+
+    ${list.map((a,i)=>`
+
+     <tr>
+
+      ${withTime?'<td>'+(i+1)+'º</td>':''}
+
+      <td>${bib(a.numero)}</td>
+      <td>${esc(a.nome)}</td>
+      <td>${esc(a.sexo)}</td>
+      <td>${esc(a.faixaEtaria)}</td>
+
+      ${withTime?'<td class="time">'+fmt(a.tempo)+'</td>':''}
+
+      ${edit?`
+
+       <td>
+
+        <button data-action="${withTime?"editResult":"editAthlete"}"
+         data-id="${a.numero}">
+         CORRIGIR
+        </button>
+
+        ${!withTime?`
+         <button class="danger" data-action="deleteAthlete"
+          data-id="${a.numero}">
+          EXCLUIR
+         </button>`:''}
+
+       </td>`:''}
+
+     </tr>
+
+    `).join("")}
+
+   </tbody>
+
+  </table>
+
+ </div>`;
+}
+
+function ranking(e,p,edit=false){
+
+ const list=e.chegadas.filter(
+  a=>a.provaId===p.id
+ ).sort(sortTime);
+
+ if(!list.length){
+
+  return '<p class="muted">Nenhuma chegada registrada.</p>';
+
+ }
+
+ let h="";
+
+ for(const sex of SEXOS.slice(0,2)){
+
+  const group=list.filter(a=>a.sexo===sex);
+
+  h+='<h3>Geral '+
+   (sex==="Masculino"?"masculina":"feminina")+
+   ' — TOP 5</h3>'+
+   tableAthletes(group.slice(0,5),true,edit);
+
+  for(const faixa of FAIXAS){
+
+   const cat=group.slice(5).filter(a=>
+    (FAIXAS.includes(a.faixaEtaria)?
+     a.faixaEtaria:"Não informada")===faixa
+   );
+
+   if(cat.length){
+
+    h+='<h3>'+esc(sex+" · "+faixa)+'</h3>'+
+     tableAthletes(cat,true,edit);
+
+   }
+
   }
 
-  const numero = Number(document.getElementById("numero").value);
-  const nome = document.getElementById("nome").value.trim();
-  const sexo = document.getElementById("sexo").value;
-  const faixa = document.getElementById("faixa").value;
+ }
 
-  if(!numero || numero<1){
-    alert("Informe um número válido para o atleta.");
-    return;
+ const others=list.filter(
+  a=>!SEXOS.slice(0,2).includes(a.sexo)
+ );
+
+ if(others.length){
+
+  h+='<h3>Sexo não informado</h3>'+
+   tableAthletes(others,true,edit);
+
+ }
+
+ return h+
+  '<details>'+
+  '<summary>Todos os tempos da prova ('+list.length+')</summary>'+
+  tableAthletes(list,true,edit)+
+  '</details>';
+}
+
+/* RESULTADOS E HISTÓRICO */
+
+function resultsPage(){
+
+ const e=currentEvent();
+ const p=currentRace();
+
+ const a=e.chegadas.find(x=>x.numero===editingResult);
+
+ return `
+
+ ${raceTabs()}
+
+ <section class="panel">
+
+  <div class="row between">
+
+   <h2>Resultados${p?" · "+esc(p.nome):""}</h2>
+
+   <div class="row">
+
+    <button class="primary" data-action="csvRace" ${!p?"disabled":""}>
+     CSV DA PROVA
+    </button>
+
+    <button data-action="csvAll">CSV DO EVENTO</button>
+
+   </div>
+
+  </div>
+
+  ${a&&!e.finalizado?`
+
+   <form id="resultForm">
+
+    <h3>Corrigir nº ${bib(a.numero)} — ${esc(a.nome)}</h3>
+
+    <div class="cols">
+
+     <div>
+      <label for="resSex">Sexo</label>
+      <select id="resSex">${options(SEXOS,a.sexo)}</select>
+     </div>
+
+     <div>
+      <label for="resAge">Faixa etária</label>
+      <select id="resAge">${options(FAIXAS,a.faixaEtaria)}</select>
+     </div>
+
+    </div>
+
+    <div class="row">
+
+     <button class="primary">SALVAR CORREÇÃO</button>
+
+     <button type="button" data-action="cancelResult">
+      CANCELAR
+     </button>
+
+    </div>
+
+   </form>`:''}
+
+  ${p?ranking(e,p,!e.finalizado):
+   '<p class="muted">Nenhuma prova cadastrada.</p>'}
+
+ </section>
+
+ <section class="panel">
+
+  <h2>Resultados on-line</h2>
+
+  <p class="notice">
+   Publicação desativada nesta etapa de teste.
+   A integração será atualizada após validar a cronometragem
+   local, sem alterar a planilha original.
+  </p>
+
+ </section>
+
+ <section class="panel">
+
+  <h2>Histórico de eventos</h2>
+
+  ${!state.historico.length?
+   '<p class="muted">Nenhum evento arquivado.</p>':
+
+   state.historico.slice().reverse().map((h,i)=>`
+
+    <details>
+
+     <summary>
+      ${esc(h.nome)} · ${h.chegadas.length} chegadas
+     </summary>
+
+     <small>
+      Finalizado: ${esc(when(h.dataFinalizacao))}
+     </small>
+
+     <div class="row">
+
+      <button data-action="csvHistory"
+       data-index="${state.historico.length-1-i}">
+       EXPORTAR CSV
+      </button>
+
+     </div>
+
+     ${ordered(h).map(p=>
+      '<h3>'+esc(p.nome+" · "+km(p))+'</h3>'+
+      ranking(h,p,false)
+     ).join("")}
+
+    </details>
+
+   `).join("")}
+
+ </section>`;
+}
+
+/* REGISTRAR LARGADA */
+
+function startRace(id){
+
+ const e=currentEvent();
+ const p=race(id);
+
+ if(!p||e.finalizado||p.largada!==null)return;
+
+ if(started()&&e.inicio===null){
+
+  return fail("Retome o cronômetro legado primeiro.");
+
+ }
+
+ const earlier=ordered().find(x=>x.largada===null);
+
+ if(
+  earlier&&earlier.id!==p.id&&
+  !confirm(
+   "A prova "+earlier.nome+
+   " tem distância maior ou prioridade de cadastro. "+
+   "Registrar "+p.nome+" antes dela?"
+  )
+ )return;
+
+ if(!confirm(
+  "Confirmar a largada de "+p.nome+
+  "? O horário será gravado ao confirmar."
+ ))return;
+
+ const now=Date.now();
+
+ if(commit(()=>{
+
+  if(e.inicio===null){
+
+   e.inicio=now;
+   e.acumulado=0;
+
   }
 
-  if(!nome){
-    alert("Informe o nome do atleta.");
-    return;
+  p.largada=elapsed(e,now);
+
+  p.horarioLargada=new Date(now).toISOString();
+
+ })){
+
+  selectedRace=p.id;
+
+  render();
+
+  message("Largada de "+p.nome+" registrada.");
+
+ }
+
+}
+
+/* REGISTRAR CHEGADA COM UM TOQUE */
+
+function arrive(number){
+
+ const e=currentEvent();
+
+ const a=e.atletas.find(x=>x.numero===number);
+
+ const p=a&&race(a.provaId);
+
+ if(
+  !a||
+  !p||
+  e.finalizado||
+  p.largada===null||
+  e.inicio===null
+ )return;
+
+ const now=Date.now();
+
+ const master=elapsed(e,now);
+
+ if(master<p.largada){
+
+  return fail(
+   "Relógio do dispositivo inconsistente. "+
+   "Verifique a hora antes de continuar."
+  );
+
+ }
+
+ if(commit(()=>{
+
+  e.chegadas.push({
+
+   ...a,
+
+   tempo:master-p.largada,
+
+   tempoGeral:master,
+
+   horario:new Date(now).toISOString()
+
+  });
+
+  e.atletas=e.atletas.filter(
+   x=>x.numero!==number
+  );
+
+ })){
+
+  render();
+
+  message(
+   "✓ "+bib(a.numero)+
+   " — "+a.nome+
+   " · "+fmt(master-p.largada)
+  );
+
+ }
+
+}
+
+/* DESFAZER ÚLTIMA CHEGADA */
+
+function undo(){
+
+ const e=currentEvent();
+
+ const last=e.chegadas[e.chegadas.length-1];
+
+ if(!last||e.finalizado)return;
+
+ if(!confirm(
+  "Desfazer a última chegada: "+
+  bib(last.numero)+" — "+last.nome+"?"
+ ))return;
+
+ if(commit(()=>{
+
+  const {
+   tempo,
+   tempoGeral,
+   horario,
+   ...a
+  }=e.chegadas.pop();
+
+  e.atletas.push(a);
+
+ })){
+
+  selectedRace=last.provaId;
+
+  render();
+
+  message(
+   "Chegada desfeita. Atleta retornou à lista."
+  );
+
+ }
+
+}
+
+/* FINALIZAR EVENTO */
+
+function finish(){
+
+ const e=currentEvent();
+
+ if(e.finalizado)return;
+
+ if(!confirm(
+  "Finalizar "+e.nome+"? "+
+  e.atletas.length+
+  " atleta(s) ainda sem chegada. "+
+  "O evento será arquivado e bloqueado."
+ ))return;
+
+ const now=Date.now();
+
+ if(commit(()=>{
+
+  e.acumulado=elapsed(e,now);
+
+  e.inicio=null;
+
+  e.finalizado=true;
+
+  e.dataFinalizacao=new Date(now).toISOString();
+
+  const previous=state.historico.findIndex(
+   x=>x.id===e.id
+  );
+
+  if(previous===-1){
+
+   state.historico.push(clone(e));
+
+  }else{
+
+   state.historico[previous]=clone(e);
+
   }
 
-  if(!sexo){
-    alert("Selecione o sexo do atleta.");
-    return;
+ })){
+
+  render();
+
+  message("Evento encerrado e arquivado.");
+
+ }
+
+}
+
+/* CRIAR NOVO EVENTO */
+
+function newCurrent(){
+
+ if(!currentEvent().finalizado){
+
+  return fail("Finalize o evento atual primeiro.");
+
+ }
+
+ const name=prompt("Nome do novo evento:");
+
+ if(!name||!name.trim())return;
+
+ if(commit(()=>{
+
+  state.evento=newEvent(name.trim());
+
+ })){
+
+  selectedRace=null;
+
+  switchPage("evento");
+
+  message("Novo evento criado. Configure as provas.");
+
+ }
+
+}
+
+/* EXPORTAÇÃO CSV E BACKUP */
+
+function csvValue(v){
+
+ let s=String(v??"");
+
+ if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;
+
+ return '"'+s.replace(/"/g,'""')+'"';
+
+}
+
+function download(name,content,type){
+
+ const url=URL.createObjectURL(
+  new Blob([content],{type})
+ );
+
+ const a=document.createElement("a");
+
+ a.href=url;
+
+ a.download=name;
+
+ document.body.appendChild(a);
+
+ a.click();
+
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+}
+
+function exportCsv(e,p=null){
+
+ const rows=[[
+  "Evento",
+  "Prova",
+  "Distância (km)",
+  "Posição por tempo na prova",
+  "Número",
+  "Nome",
+  "Sexo",
+  "Faixa etária",
+  "Tempo",
+  "Chegada",
+  "Largada",
+  "Defasagem da largada"
+ ]];
+
+ for(const r of p?[p]:ordered(e)){
+
+  e.chegadas.filter(
+   a=>a.provaId===r.id
+  ).sort(sortTime).forEach((a,i)=>{
+
+   rows.push([
+    e.nome,
+    r.nome,
+    r.distancia??"",
+    i+1,
+    bib(a.numero),
+    a.nome,
+    a.sexo,
+    a.faixaEtaria,
+    fmt(a.tempo),
+    when(a.horario),
+    when(r.horarioLargada),
+    r.largada===null?"":fmt(r.largada)
+   ]);
+
+  });
+
+ }
+
+ download(
+
+  "ecomaverick-"+e.id+
+  (p?"-prova-"+p.id:"")+".csv",
+
+  "\uFEFF"+rows.map(
+   r=>r.map(csvValue).join(";")
+  ).join("\r\n"),
+
+  "text/csv;charset=utf-8"
+
+ );
+
+}
+
+/* PROCESSAMENTO DOS FORMULÁRIOS */
+
+document.addEventListener("submit",ev=>{
+
+ const f=ev.target;
+
+ if(![
+  "eventForm",
+  "raceForm",
+  "athleteForm",
+  "resultForm"
+ ].includes(f.id))return;
+
+ ev.preventDefault();
+
+ const e=currentEvent();
+
+ if(!safeEdit())return;
+
+ if(f.id==="eventForm"){
+
+  if(!editableConfig())return;
+
+  const nome=$("evName").value.trim();
+
+  if(!nome)return fail("Informe o nome do evento.");
+
+  if(commit(()=>{
+
+   e.nome=nome;
+   e.data=$("evDate").value;
+   e.local=$("evLocation").value.trim();
+
+  })){
+
+   render();
+   message("Evento salvo.");
+
   }
 
-  if(!faixa){
-    alert("Selecione a faixa etária.");
-    return;
+ }else if(f.id==="raceForm"){
+
+  if(!editableConfig())return;
+
+  const nome=$("rName").value.trim();
+
+  const distancia=Number($("rDist").value);
+
+  const cor=color($("rColor").value);
+
+  const de=Number($("rMin").value);
+
+  const ate=Number($("rMax").value);
+
+  if(
+   !nome||
+   !(distancia>0)||
+   !Number.isInteger(de)||
+   !Number.isInteger(ate)||
+   de<1||
+   ate>9999||
+   ate<de
+  ){
+
+   return fail(
+    "Informe uma distância e uma faixa de numeração válidas."
+   );
+
   }
 
-  if(dados.atletas.some(a=>Number(a.numero)===numero) ||
-     dados.chegadas.some(a=>Number(a.numero)===numero)){
-    alert("Este número já está cadastrado neste evento.");
-    return;
+  const p=race(editingRace);
+
+  if(e.provas.some(
+   x=>x.id!==p?.id&&de<=x.ate&&ate>=x.de
+  )){
+
+   return fail("A faixa de números coincide com outra prova.");
+
   }
 
-  dados.atletas.push({
+  if(e.provas.some(
+   x=>x.id!==p?.id&&x.nome.toLowerCase()===nome.toLowerCase()
+  )){
+
+   return fail("Já existe uma prova com esse nome.");
+
+  }
+
+  if(p&&allAthletes(e).some(
+   a=>a.provaId===p.id&&(a.numero<de||a.numero>ate)
+  )){
+
+   return fail(
+    "A nova faixa excluiria números de atletas já cadastrados."
+   );
+
+  }
+
+  if(commit(()=>{
+
+   if(p){
+
+    Object.assign(p,{
+     nome,distancia,cor,de,ate
+    });
+
+   }else{
+
+    const id=e.proximoId++;
+
+    e.provas.push({
+     id,
+     nome,
+     distancia,
+     cor,
+     de,
+     ate,
+     largada:null,
+     horarioLargada:null
+    });
+
+    selectedRace=id;
+
+   }
+
+  })){
+
+   editingRace=null;
+
+   render();
+
+   message("Prova salva.");
+
+  }
+
+ }else if(f.id==="athleteForm"){
+
+  const p=race($("aRace").value);
+
+  const numero=Number($("aNumber").value);
+
+  const nome=$("aName").value.trim();
+
+  const sexo=$("aSex").value;
+
+  const faixaEtaria=$("aAge").value;
+
+  if(
+   !p||
+   !nome||
+   !SEXOS.includes(sexo)||
+   !FAIXAS.includes(faixaEtaria)
+  ){
+
+   return fail("Preencha todos os campos.");
+
+  }
+
+  if(
+   !Number.isInteger(numero)||
+   numero<p.de||
+   numero>p.ate
+  ){
+
+   return fail(
+    "Use um número entre "+p.de+" e "+p.ate+"."
+   );
+
+  }
+
+  const old=e.atletas.find(
+   a=>a.numero===editingAthlete
+  );
+
+  if(
+   allAthletes(e).some(a=>a.numero===numero&&a!==old)||
+   (numero!==old?.numero&&(e.usados||[]).includes(numero))
+  ){
+
+   return fail("Número já utilizado neste evento.");
+
+  }
+
+  if(
+   old&&started()&&
+   (old.numero!==numero||old.provaId!==p.id)
+  ){
+
+   return fail(
+    "Após a primeira largada, não altere o número nem a prova de um atleta."
+   );
+
+  }
+
+  if(commit(()=>{
+
+   const data={
     numero,
     nome,
     sexo,
-    faixaEtaria:faixa
-  });
+    faixaEtaria,
+    provaId:p.id
+   };
 
-  salvar();
+   if(old){
 
-  document.getElementById("numero").value="";
-  document.getElementById("nome").value="";
-  document.getElementById("sexo").value="";
-  document.getElementById("faixa").value="";
+    Object.assign(old,data);
 
-  atualizar();
-}
+   }else{
 
-function alterarFaixa(numero,faixa){
-  const atleta = dados.atletas.find(a=>Number(a.numero)===Number(numero));
-  if(!atleta) return;
-  atleta.faixaEtaria = faixa;
-  salvar();
-  atualizar();
-}
-function alterarSexo(numero,sexo){
-  const atleta = dados.atletas.find(
-    a=>Number(a.numero)===Number(numero)
-  );
+    e.atletas.push(data);
 
-  if(!atleta) return;
+   }
 
-  atleta.sexo = sexo;
+   if(!e.usados.includes(numero)){
 
-  salvar();
-  atualizar();
-}
-function registrarChegada(numero){
-  if(dados.eventoFinalizado){
-    alert("O evento está finalizado.");
-    return;
+    e.usados.push(numero);
+
+   }
+
+  })){
+
+   editingAthlete=null;
+
+   selectedRace=p.id;
+
+   render();
+
+   $("aName")?.focus();
+
+   message("Atleta "+bib(numero)+" salvo.");
+
   }
 
-  if(!dados.rodando){
-    alert("Inicie o cronômetro antes de registrar as chegadas.");
-    return;
+ }else{
+
+  const a=e.chegadas.find(
+   x=>x.numero===editingResult
+  );
+
+  if(!a)return;
+
+  const sexo=$("resSex").value;
+
+  const faixaEtaria=$("resAge").value;
+
+  if(commit(()=>Object.assign(a,{sexo,faixaEtaria}))){
+
+   editingResult=null;
+   render();
+   message("Dados da chegada corrigidos.");
+
   }
 
-  const atleta = dados.atletas.find(
-    a=>Number(a.numero)===Number(numero)
-  );
+ }
 
-  if(!atleta) return;
+});
 
-  if(!confirm("Registrar a chegada do atleta "+atleta.nome+"?")) return;
+/* ATUALIZAR NUMERAÇÃO AO SELECIONAR A PROVA */
 
-  const tempo = tempoAtual();
+document.addEventListener("change",ev=>{
 
-  dados.chegadas.push({
-    numero:atleta.numero,
-    nome:atleta.nome,
-    sexo:atleta.sexo || "Não informado",
-    faixaEtaria:atleta.faixaEtaria || "Não informada",
-    tempo:tempo,
-    horario:new Date().toISOString()
-  });
+ if(ev.target.id==="aRace"){
 
-  dados.atletas = dados.atletas.filter(
-    a=>Number(a.numero)!==Number(numero)
-  );
+  const p=race(ev.target.value);
 
-  salvar();
-  atualizar();
-}
+  if(p)$("aNumber").value=nextNumber(p);
 
-function excluirAtleta(numero){
-  const atleta = dados.atletas.find(
-    a => Number(a.numero) === Number(numero)
-  );
+ }
 
-  if(!atleta) return;
+});
 
-  if(!confirm(
-    "Deseja excluir o atleta " +
-    atleta.nome + " (nº " + atleta.numero + ")?"
-  )) return;
+/* CONTROLE DOS BOTÕES */
 
-  dados.atletas = dados.atletas.filter(
-    a => Number(a.numero) !== Number(numero)
-  );
+document.addEventListener("click",ev=>{
 
-  salvar();
-  atualizar();
+ const b=ev.target.closest("button");
 
-  alert("Atleta excluído da lista de pendentes.");
-}
+ if(!b||b.disabled||blocked)return;
 
-function desfazer(){
-  if(dados.eventoFinalizado){
-    alert("Não é possível alterar um evento finalizado.");
-    return;
+ if(b.dataset.page){
+
+  switchPage(b.dataset.page);
+
+  return;
+
+ }
+
+ if(b.dataset.race){
+
+  selectedRace=Number(b.dataset.race);
+
+  editingAthlete=null;
+
+  editingResult=null;
+
+  render();
+
+  return;
+
+ }
+
+ const id=Number(b.dataset.id);
+
+ const e=currentEvent();
+
+ switch(b.dataset.action){
+
+  case "newEvent":
+
+   newCurrent();
+
+   break;
+
+  case "editRace":
+
+   if(editableConfig()){
+
+    editingRace=id;
+
+    render();
+
+    $("rName").focus();
+
+   }
+
+   break;
+
+  case "cancelRace":
+
+   editingRace=null;
+
+   render();
+
+   break;
+
+  case "deleteRace":{
+
+   const p=race(id);
+
+   if(!p||!editableConfig())break;
+
+   if(allAthletes(e).some(a=>a.provaId===id)){
+
+    return fail("A prova tem atletas cadastrados.");
+
+   }
+
+   if(
+    confirm("Excluir a prova "+p.nome+"?")&&
+    commit(()=>{
+
+     e.provas=e.provas.filter(x=>x.id!==id);
+
+    })
+   ){
+
+    editingRace=null;
+
+    render();
+
+   }
+
+   break;
   }
 
-  if(dados.chegadas.length===0){
-    alert("Não há chegada para desfazer.");
-    return;
+  case "editAthlete":
+
+   if(safeEdit()){
+
+    editingAthlete=id;
+
+    render();
+
+    $("aName").focus();
+
+   }
+
+   break;
+
+  case "cancelAthlete":
+
+   editingAthlete=null;
+
+   render();
+
+   break;
+
+  case "deleteAthlete":{
+
+   const a=e.atletas.find(x=>x.numero===id);
+
+   if(!a||!safeEdit())break;
+
+   if(
+    confirm(
+     "Excluir "+a.nome+
+     " da lista de pendentes? O número não será reutilizado."
+    )&&commit(()=>{
+
+     e.atletas=e.atletas.filter(x=>x.numero!==id);
+
+    })
+   ){
+
+    editingAthlete=null;
+
+    render();
+
+   }
+
+   break;
   }
 
-  if(!confirm("Deseja desfazer a última chegada registrada?")) return;
+  case "start":
 
-  const ultima=dados.chegadas.pop();
+   startRace(id);
 
-  dados.atletas.push({
-    numero:ultima.numero,
-    nome:ultima.nome,
-    sexo:ultima.sexo || "Não informado",
-    faixaEtaria:ultima.faixaEtaria || "Não informada"
-  });
+   break;
 
-  salvar();
-  atualizar();
-}
+  case "resume":
 
-function finalizarEvento(){
-  if(dados.eventoFinalizado){
-    alert("Este evento já está finalizado.");
-    return;
+   if(
+    !e.finalizado&&
+    e.inicio===null&&
+    started()&&
+    confirm("Retomar o cronômetro legado?")&&
+    commit(()=>{e.inicio=Date.now()})
+   ){
+
+    render();
+
+   }
+
+   break;
+
+  case "arrive":
+
+   arrive(id);
+
+   break;
+
+  case "undo":
+
+   undo();
+
+   break;
+
+  case "finish":
+
+   finish();
+
+   break;
+
+  case "backup":
+
+   download(
+
+    "ecomaverick-backup-"+Date.now()+".json",
+
+    JSON.stringify(state,null,2),
+
+    "application/json"
+
+   );
+
+   break;
+
+  case "editResult":
+
+   if(safeEdit()){
+
+    editingResult=id;
+
+    render();
+
+    $("resSex")?.focus();
+
+   }
+
+   break;
+
+  case "cancelResult":
+
+   editingResult=null;
+
+   render();
+
+   break;
+
+  case "csvRace":{
+
+   const p=currentRace();
+
+   if(p)exportCsv(e,p);
+
+   break;
   }
 
-  if(!confirm("Deseja realmente FINALIZAR este evento? O cronômetro será parado e os resultados arquivados.")) return;
+  case "csvAll":
 
-  if(dados.rodando){
-    dados.acumulado += Date.now()-dados.inicio;
+   exportCsv(e);
+
+   break;
+
+  case "csvHistory":{
+
+   const h=state.historico[Number(b.dataset.index)];
+
+   if(h)exportCsv(h);
+
+   break;
   }
 
-  dados.inicio = null;
-  dados.rodando = false;
-  dados.eventoFinalizado = true;
-  dados.eventoAtual.finalizado = true;
-  dados.eventoAtual.dataFinalizacao = new Date().toISOString();
+ }
 
-  const arquivo = {
-    ...JSON.parse(JSON.stringify(dados.eventoAtual)),
-    atletas:JSON.parse(JSON.stringify(dados.atletas)),
-    chegadas:JSON.parse(JSON.stringify(dados.chegadas)),
-    tempoTotal:dados.acumulado
-  };
+});
 
-  dados.historicoEventos.push(arquivo);
+/* PROTEÇÃO CONTRA OUTRA ABA ALTERANDO OS DADOS */
 
-  salvar();
-  atualizar();
+window.addEventListener("storage",ev=>{
 
-  alert("Evento finalizado e arquivado com sucesso!");
-}
+ if(ev.key===KEY){
 
-function novoEvento(){
-  if(!dados.eventoFinalizado){
-    alert("Finalize o evento atual antes de iniciar outro.");
-    return;
-  }
+  blocked=true;
 
-  const nome = prompt("Digite o nome do novo evento:");
+  render();
 
-  if(nome===null) return;
-
-  if(!nome.trim()){
-    alert("Informe o nome do evento.");
-    return;
-  }
-
-  if(!confirm("Iniciar o evento \""+nome.trim()+"\"? Os resultados anteriores permanecerão no histórico.")) return;
-
-  dados.eventoAtual = {
-    id:Date.now(),
-    nome:nome.trim(),
-    dataCriacao:new Date().toISOString(),
-    finalizado:false
-  };
-
-  dados.atletas = [];
-  dados.chegadas = [];
-  dados.inicio = null;
-  dados.acumulado = 0;
-  dados.rodando = false;
-  dados.eventoFinalizado = false;
-
-  salvar();
-  atualizar();
-
-  alert("Novo evento criado! Cadastre os atletas.");
-}
-
-function criarTabela(lista){
-  if(!lista.length){
-    return '<p class="info">Nenhum resultado registrado.</p>';
-  }
-
-  let html='<table><thead><tr>'+
-    '<th>Pos.</th><th>Nº</th><th>Atleta</th>'+
-    '<th>Sexo</th><th>Faixa</th><th>Tempo</th>'+
-    '</tr></thead><tbody>';
-
-  lista.forEach((a,i)=>{
-    const opcoesSexo=[
-      '<option value="">Não informado</option>',
-      '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
-      '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
-    ].join("");
-
-    html+='<tr>'+
-      '<td>'+(i+1)+'º</td>'+
-      '<td>'+a.numero+'</td>'+
-      '<td>'+escapar(a.nome)+'</td>'+
-      '<td>'+
-      '<select '+(dados.eventoFinalizado?'disabled':'')+
-      ' onchange="alterarSexoChegada('+Number(a.numero)+',this.value)">'+
-      opcoesSexo+
-      '</select>'+
-      '</td>'+
-      '<td>'+escapar(a.faixaEtaria || "Não informada")+'</td>'+
-      '<td class="resultado">'+formatarTempo(a.tempo)+'</td>'+
-      '</tr>';
-  });
-
-  html+='</tbody></table>';
-  return html;
-}
-function alterarSexoChegada(numero,sexo){
-  const atleta = dados.chegadas.find(
-    a=>Number(a.numero)===Number(numero)
+  message(
+   "Outra aba alterou os dados. "+
+   "Feche as demais abas e recarregue esta antes de operar.",
+   true
   );
 
-  if(!atleta) return;
+ }
 
-  atleta.sexo = sexo;
+});
 
-  salvar();
-  atualizar();
-}
-function mostrarClassificacao(){
+/* INICIALIZAÇÃO DO SISTEMA */
 
-  const lista=[...dados.chegadas].sort(
-    (a,b)=>a.tempo-b.tempo
-  );
+render();
 
-  const masculinos=lista.filter(
-    a=>a.sexo==="Masculino"
-  );
+setInterval(clockTick,50);
 
-  const femininos=lista.filter(
-    a=>a.sexo==="Feminino"
-  );
-
-  const geralMasculina=masculinos.slice(0,5);
-  const geralFeminina=femininos.slice(0,5);
-
-  const faixaMasculina=masculinos.slice(5);
-  const faixaFeminina=femininos.slice(5);
-
-  let geral="";
-
-  geral+='<h3 style="color:#ff7900">GERAL MASCULINA — TOP 5</h3>';
-  geral+=criarTabela(geralMasculina);
-
-  geral+='<h3 style="color:#ff7900">GERAL FEMININA — TOP 5</h3>';
-  geral+=criarTabela(geralFeminina);
-
-  document.getElementById("classificacao").innerHTML=geral;
-
-  let faixas="";
-
-  faixas+='<h3 style="color:#ff7900">MASCULINO — CLASSIFICAÇÃO POR FAIXA</h3>';
-
-  FAIXAS.forEach(faixa=>{
-    const grupo=faixaMasculina.filter(
-      a=>a.faixaEtaria===faixa
-    );
-
-    faixas+='<h4 style="color:#ff7900">'+faixa+'</h4>';
-    faixas+=criarTabela(grupo);
-  });
-
-  const masculinoSemFaixa=faixaMasculina.filter(
-    a=>!a.faixaEtaria || a.faixaEtaria==="Não informada"
-  );
-
-  faixas+='<h4 style="color:#ff7900">FAIXA ETÁRIA NÃO INFORMADA</h4>';
-  faixas+=criarTabela(masculinoSemFaixa);
-
-  faixas+='<h3 style="color:#ff7900">FEMININO — CLASSIFICAÇÃO POR FAIXA</h3>';
-
-  FAIXAS.forEach(faixa=>{
-    const grupo=faixaFeminina.filter(
-      a=>a.faixaEtaria===faixa
-    );
-
-    faixas+='<h4 style="color:#ff7900">'+faixa+'</h4>';
-    faixas+=criarTabela(grupo);
-  });
-
-  const femininoSemFaixa=faixaFeminina.filter(
-    a=>!a.faixaEtaria || a.faixaEtaria==="Não informada"
-  );
-
-  faixas+='<h4 style="color:#ff7900">FAIXA ETÁRIA NÃO INFORMADA</h4>';
-  faixas+=criarTabela(femininoSemFaixa);
-
-  const semSexo=lista.filter(
-    a=>a.sexo!=="Masculino" && a.sexo!=="Feminino"
-  );
-
-  if(semSexo.length){
-    faixas+='<h3 style="color:#ff7900">ATLETAS COM SEXO NÃO INFORMADO</h3>';
-    faixas+=criarTabela(semSexo);
-    faixas+='<p class="aviso">Estes atletas precisam ter o sexo identificado para entrar nas classificações masculina ou feminina.</p>';
-  }
-
-  document.getElementById("classificacaoFaixas").innerHTML=faixas;
-}
-function mostrarAtletas(){
-  const div=document.getElementById("listaAtletas");
-
-  if(!dados.atletas.length){
-    div.innerHTML='<p class="info">Todos os atletas cadastrados já registraram chegada.</p>';
-  }else{
-    div.innerHTML=dados.atletas
-      .slice().sort((a,b)=>a.numero-b.numero)
-      .map(a=>{
-        const opcoes=[
-          '<option value="Não informada">Não informada</option>',
-          ...FAIXAS.map(f=>'<option value="'+f+'" '+(a.faixaEtaria===f?'selected':'')+'>'+f+'</option>')
-        ].join("");
-
-        const opcoesSexo=[
-          '<option value="">Selecione o sexo</option>',
-          '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
-          '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
-        ].join("");
-
-        return '<div class="card" style="margin:0;padding:8px;text-align:center">'+
-          '<button class="atleta" style="width:100%" '+
-          (dados.eventoFinalizado?'disabled':'')+
-          ' onclick="registrarChegada('+Number(a.numero)+')">'+
-          '<strong>'+Number(a.numero)+'</strong>'+
-          '<small>'+escapar(a.nome)+'</small>'+
-          '<small>'+escapar(a.sexo || "Sexo não informado")+'</small>'+
-          '<small>'+escapar(a.faixaEtaria || "Não informada")+'</small>'+
-          '</button>'+
-          '<label>Corrigir sexo</label>'+
-          '<select '+(dados.eventoFinalizado?'disabled':'')+
-          ' onchange="alterarSexo('+Number(a.numero)+',this.value)">'+opcoesSexo+'</select>'+
-          '<label>Corrigir faixa</label>'+
-          '<select '+(dados.eventoFinalizado?'disabled':'')+
-          ' onchange="alterarFaixa('+Number(a.numero)+',this.value)">'+opcoes+'</select>'+
-          '<button class="danger" style="width:100%" '+
-          'onclick="excluirAtleta('+Number(a.numero)+')">'+
-          'EXCLUIR ATLETA</button>'+
-          '</div>';
-      }).join("");
-  }
-
-  document.getElementById("totalAtletas").textContent =
-    "Atletas aguardando: "+dados.atletas.length+
-    " | Chegadas registradas: "+dados.chegadas.length;
-}
-
-function mostrarHistorico(){
-  const div=document.getElementById("historico");
-
-  if(!dados.historicoEventos.length){
-    div.innerHTML='<p class="info">Nenhum evento finalizado até o momento.</p>';
-    return;
-  }
-
-  div.innerHTML=dados.historicoEventos.slice().reverse().map(e=>{
-    const data=e.dataFinalizacao
-      ?new Date(e.dataFinalizacao).toLocaleString("pt-BR")
-      :"Data não disponível";
-
-    const lista=[...(e.chegadas||[])].sort((a,b)=>a.tempo-b.tempo);
-
-    return '<div class="card">'+
-      '<strong>'+escapar(e.nome)+'</strong>'+
-      '<p class="info">Finalizado em: '+data+'</p>'+
-      '<p class="info">Chegadas registradas: '+lista.length+
-      ' | Tempo total: '+formatarTempo(e.tempoTotal||0)+'</p>'+
-      '<button class="sec" onclick="verHistorico('+Number(e.id)+')">VER RESULTADOS</button>'+
-      '<button onclick="exportarHistorico('+Number(e.id)+')">EXPORTAR CSV</button>'+
-      '<button class="danger" onclick="excluirEvento('+Number(e.id)+')">EXCLUIR EVENTO</button>'+
-      '<div id="historico-'+Number(e.id)+'" class="oculto"></div>'+
-      '</div>';
-  }).join("");
-}
-
-
-function verHistorico(id){
-  const e=dados.historicoEventos.find(
-    x=>Number(x.id)===Number(id)
-  );
-
-  if(!e) return;
-
-  const div=document.getElementById("historico-"+id);
-
-  if(!div) return;
-
-  if(!div.classList.contains("oculto")){
-    div.classList.add("oculto");
-    return;
-  }
-
-  const lista=[...(e.chegadas||[])].sort(
-    (a,b)=>a.tempo-b.tempo
-  );
-
-  div.innerHTML=criarTabelaHistorico(lista,e.id);
-  div.classList.remove("oculto");
-}
-
-function criarTabelaHistorico(lista,idEvento){
-  if(!lista.length){
-    return '<p class="info">Nenhum resultado registrado.</p>';
-  }
-
-  let html='<table><thead><tr>'+
-    '<th>Pos.</th><th>Nº</th><th>Atleta</th>'+
-    '<th>Sexo</th><th>Faixa</th><th>Tempo</th>'+
-    '</tr></thead><tbody>';
-
-  lista.forEach((a,i)=>{
-    const opcoes=[
-      '<option value="">Não informado</option>',
-      '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
-      '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
-    ].join("");
-
-    html+='<tr>'+
-      '<td>'+(i+1)+'º</td>'+
-      '<td>'+a.numero+'</td>'+
-      '<td>'+escapar(a.nome)+'</td>'+
-      '<td><select onchange="alterarSexoHistorico('+Number(idEvento)+','+Number(a.numero)+',this.value)">'+opcoes+'</select></td>'+
-      '<td>'+escapar(a.faixaEtaria || "Não informada")+'</td>'+
-      '<td class="resultado">'+formatarTempo(a.tempo)+'</td>'+
-      '</tr>';
-  });
-
-  html+='</tbody></table>';
-  return html;
-}
-
-function alterarSexoHistorico(idEvento,numero,sexo){
-  const evento=dados.historicoEventos.find(
-    e=>Number(e.id)===Number(idEvento)
-  );
-
-  if(!evento) return;
-
-  const atleta=(evento.chegadas||[]).find(
-    a=>Number(a.numero)===Number(numero)
-  );
-
-  if(!atleta) return;
-
-  atleta.sexo=sexo;
-  salvar();
-}
-
-
-
-
-
-function escapar(texto){
-  return String(texto??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function baixarCSV(nome,linhas){
-  const conteudo="\uFEFF"+linhas.map(l=>
-    l.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
-  ).join("\n");
-
-  const blob=new Blob([conteudo],{type:"text/csv;charset=utf-8;"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=nome;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function exportar(){
-  const lista=[...dados.chegadas].sort(
-    (a,b)=>a.tempo-b.tempo
-  );
-
-  const linhas=[
-    ["Posição","Número","Nome","Sexo","Faixa Etária","Tempo","Horário"]
-  ];
-
-  lista.forEach((a,i)=>{
-    linhas.push([
-      i+1,
-      a.numero,
-      a.nome,
-      a.sexo || "Não informado",
-      a.faixaEtaria || "Não informada",
-      formatarTempo(a.tempo),
-      a.horario ? new Date(a.horario).toLocaleString("pt-BR") : ""
-    ]);
-  });
-
-  baixarCSV("ecomaverick-resultados.csv",linhas);
-}
-async function publicarResultados(){
-
-  if(!dados.eventoAtual || !dados.eventoAtual.id){
-    alert("Não foi possível identificar o evento.");
-    return;
-  }
-
-  if(!dados.chegadas.length){
-    alert("Ainda não existem chegadas para publicar.");
-    return;
-  }
-
-  const chave = prompt(
-    "Digite sua chave de publicação:"
-  );
-
-  if(!chave) return;
-
-  const confirmar = confirm(
-    "Publicar os resultados de " +
-    dados.eventoAtual.nome +
-    "?\n\nTotal de chegadas: " +
-    dados.chegadas.length
-  );
-
-  if(!confirmar) return;
-
-  const envio = {
-    chave: chave,
-    eventoId: String(dados.eventoAtual.id),
-    evento: dados.eventoAtual.nome,
-    chegadas: dados.chegadas
-  };
-
-  const status = document.getElementById("statusPublicacao");
-
-  status.textContent = "Enviando resultados...";
-
-  try{
-
-    await fetch(URL_PUBLICACAO,{
-      method:"POST",
-      mode:"no-cors",
-      headers:{
-        "Content-Type":"text/plain;charset=UTF-8"
-      },
-      body:JSON.stringify(envio)
-    });
-
-    const link = URL_RESULTADOS +
-      "?eventoId=" +
-      encodeURIComponent(dados.eventoAtual.id);
-
-    status.innerHTML =
-      "Solicitação de publicação enviada.<br>" +
-      "Link do evento: <a href='"+link+
-      "' target='_blank' style='color:#ff7900'>"+
-      "ABRIR RESULTADOS</a>";
-
-    alert(
-      "Solicitação enviada!\n\n" +
-      "O link público será validado na próxima etapa."
-    );
-
-  }catch(erro){
-
-    status.textContent =
-      "Não foi possível enviar. Verifique a conexão com a internet.";
-
-    alert("Erro ao enviar os resultados: " + erro.message);
-  }
-}
-function exportarHistorico(id){
-  const e=dados.historicoEventos.find(
-    x=>Number(x.id)===Number(id)
-  );
-
-  if(!e) return;
-
-  const lista=[...(e.chegadas||[])].sort(
-    (a,b)=>a.tempo-b.tempo
-  );
-
-  const linhas=[
-    ["Evento",e.nome],
-    ["Posição","Número","Nome","Sexo","Faixa Etária","Tempo","Horário"]
-  ];
-
-  lista.forEach((a,i)=>{
-    linhas.push([
-      i+1,
-      a.numero,
-      a.nome,
-      a.sexo || "Não informado",
-      a.faixaEtaria || "Não informada",
-      formatarTempo(a.tempo),
-      a.horario
-        ?new Date(a.horario).toLocaleString("pt-BR")
-        :""
-    ]);
-  });
-
-  baixarCSV("ecomaverick-"+e.id+".csv",linhas);
-}
-
-function atualizar(){
-  document.getElementById("nomeEvento").textContent=dados.eventoAtual.nome;
-
-  document.getElementById("situacaoEvento").innerHTML =
-    dados.eventoFinalizado
-    ?'<span class="status">EVENTO FINALIZADO</span>'
-    :dados.rodando
-      ?'<span class="status">CRONÔMETRO EM FUNCIONAMENTO</span>'
-      :'Evento aguardando ou cronômetro pausado';
-
-  atualizarRelogio();
-  mostrarAtletas();
-  mostrarClassificacao();
-  mostrarHistorico();
-}
-function excluirEvento(id){
-
-  const evento=dados.historicoEventos.find(
-    e=>Number(e.id)===Number(id)
-  );
-
-  if(!evento) return;
-
-  const confirmar=confirm(
-    "ATENÇÃO!\n\n"+
-    "Evento: "+evento.nome+"\n\n"+
-    "Todos os resultados desta competição serão excluídos.\n\n"+
-    "Esta operação não poderá ser desfeita.\n\n"+
-    "Deseja realmente excluir?"
-  );
-
-  if(!confirmar) return;
-
-  dados.historicoEventos=dados.historicoEventos.filter(
-    e=>Number(e.id)!==Number(id)
-  );
-
-  salvar();
-  atualizar();
-
-  alert("Evento excluído do histórico com sucesso!");
-}
-setInterval(()=>{
-  if(dados.rodando) atualizarRelogio();
-},50);
-
-atualizar();
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
 </script>
 </body>
 </html>
