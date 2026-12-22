@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -393,6 +392,28 @@ function registrarChegada(numero){
   atualizar();
 }
 
+function excluirAtleta(numero){
+  const atleta = dados.atletas.find(
+    a => Number(a.numero) === Number(numero)
+  );
+
+  if(!atleta) return;
+
+  if(!confirm(
+    "Deseja excluir o atleta " +
+    atleta.nome + " (nº " + atleta.numero + ")?"
+  )) return;
+
+  dados.atletas = dados.atletas.filter(
+    a => Number(a.numero) !== Number(numero)
+  );
+
+  salvar();
+  atualizar();
+
+  alert("Atleta excluído da lista de pendentes.");
+}
+
 function desfazer(){
   if(dados.eventoFinalizado){
     alert("Não é possível alterar um evento finalizado.");
@@ -563,6 +584,9 @@ function mostrarAtletas(){
           '<small>'+escapar(a.faixaEtaria || "Não informada")+'</small>'+
           '</button>'+
           '<label>Corrigir faixa</label>'+
+          '<button class="danger" style="width:100%" '+
+'onclick="excluirAtleta('+Number(a.numero)+')">'+
+'EXCLUIR ATLETA</button>'+
           '<select '+(dados.eventoFinalizado?'disabled':'')+
           ' onchange="alterarFaixa('+Number(a.numero)+',this.value)">'+opcoes+'</select>'+
           '</div>';
