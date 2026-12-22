@@ -1,4 +1,4 @@
-const CACHE_NAME = "ecomaverick-v1";
+const CACHE_NAME = "ecomaverick-v3";
 
 const FILES = [
   "./",
