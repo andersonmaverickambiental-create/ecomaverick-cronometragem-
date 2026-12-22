@@ -598,6 +598,7 @@ function mostrarAtletas(){
     " | Chegadas registradas: "+dados.chegadas.length;
 }
 
+
 function mostrarHistorico(){
   const div=document.getElementById("historico");
 
@@ -606,7 +607,7 @@ function mostrarHistorico(){
     return;
   }
 
-  div.innerHTML=dados.historicoEventos.slice().reverse().map((e)=>{
+  div.innerHTML=dados.historicoEventos.slice().reverse().map(e=>{
     const data=e.dataFinalizacao
       ?new Date(e.dataFinalizacao).toLocaleString("pt-BR")
       :"Data não disponível";
@@ -620,10 +621,12 @@ function mostrarHistorico(){
       ' | Tempo total: '+formatarTempo(e.tempoTotal||0)+'</p>'+
       '<button class="sec" onclick="verHistorico('+Number(e.id)+')">VER RESULTADOS</button>'+
       '<button onclick="exportarHistorico('+Number(e.id)+')">EXPORTAR CSV</button>'+
+      '<button class="danger" onclick="excluirEvento('+Number(e.id)+')">EXCLUIR EVENTO</button>'+
       '<div id="historico-'+Number(e.id)+'" class="oculto"></div>'+
       '</div>';
   }).join("");
 }
+
 
 function verHistorico(id){
   const e=dados.historicoEventos.find(x=>Number(x.id)===Number(id));
@@ -718,7 +721,33 @@ function atualizar(){
   mostrarClassificacao();
   mostrarHistorico();
 }
+function excluirEvento(id){
 
+  const evento=dados.historicoEventos.find(
+    e=>Number(e.id)===Number(id)
+  );
+
+  if(!evento) return;
+
+  const confirmar=confirm(
+    "ATENÇÃO!\n\n"+
+    "Evento: "+evento.nome+"\n\n"+
+    "Todos os resultados desta competição serão excluídos.\n\n"+
+    "Esta operação não poderá ser desfeita.\n\n"+
+    "Deseja realmente excluir?"
+  );
+
+  if(!confirmar) return;
+
+  dados.historicoEventos=dados.historicoEventos.filter(
+    e=>Number(e.id)!==Number(id)
+  );
+
+  salvar();
+  atualizar();
+
+  alert("Evento excluído do histórico com sucesso!");
+}
 setInterval(()=>{
   if(dados.rodando) atualizarRelogio();
 },50);
