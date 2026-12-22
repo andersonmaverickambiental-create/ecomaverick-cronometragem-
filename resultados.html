@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -93,9 +92,19 @@ const URL_API =
 
 const parametros = new URLSearchParams(location.search);
 const eventoId = parametros.get("eventoId");
-function formatarTempo(valor){
+function formatarTempo(ms){
+  ms = Math.max(0, Number(ms) || 0);
 
-  return String(valor);
+  const total = Math.floor(ms / 1000);
+  const horas = Math.floor(total / 3600);
+  const minutos = Math.floor((total % 3600) / 60);
+  const segundos = total % 60;
+  const centesimos = Math.floor((ms % 1000) / 10);
+
+  return String(horas).padStart(2,"0") + ":" +
+         String(minutos).padStart(2,"0") + ":" +
+         String(segundos).padStart(2,"0") + "." +
+         String(centesimos).padStart(2,"0");
 }
 function escapar(valor){
   return String(valor ?? "").replace(/[&<>"']/g, c => ({
