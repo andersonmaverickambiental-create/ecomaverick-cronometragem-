@@ -77,7 +77,7 @@ th{color:#ff7900}
 
 <header>
   <h1>ECOMAVERICK</h1>
-  <div class="subtitulo">SISTEMA DE CRONOMETRAGEM ESPORTIVA — VERSÃO 3.0</div>
+  <div class="subtitulo">SISTEMA DE CRONOMETRAGEM ESPORTIVA — VERSÃO 4.0</div>
 </header>
 
 <div class="card">
@@ -107,7 +107,12 @@ th{color:#ff7900}
 
   <label>Nome do atleta</label>
   <input id="nome" type="text" placeholder="Nome completo">
-
+<label>Sexo</label>
+<select id="sexo">
+  <option value="">Selecione o sexo</option>
+  <option value="Masculino">Masculino</option>
+  <option value="Feminino">Feminino</option>
+</select>
   <label>Faixa etária</label>
   <select id="faixa">
     <option value="">Selecione a faixa etária</option>
@@ -314,6 +319,7 @@ function cadastrar(){
 
   const numero = Number(document.getElementById("numero").value);
   const nome = document.getElementById("nome").value.trim();
+  const sexo = document.getElementById("sexo").value;
   const faixa = document.getElementById("faixa").value;
 
   if(!numero || numero<1){
@@ -323,6 +329,11 @@ function cadastrar(){
 
   if(!nome){
     alert("Informe o nome do atleta.");
+    return;
+  }
+
+  if(!sexo){
+    alert("Selecione o sexo do atleta.");
     return;
   }
 
@@ -340,6 +351,7 @@ function cadastrar(){
   dados.atletas.push({
     numero,
     nome,
+    sexo,
     faixaEtaria:faixa
   });
 
@@ -347,6 +359,7 @@ function cadastrar(){
 
   document.getElementById("numero").value="";
   document.getElementById("nome").value="";
+  document.getElementById("sexo").value="";
   document.getElementById("faixa").value="";
 
   atualizar();
@@ -359,7 +372,18 @@ function alterarFaixa(numero,faixa){
   salvar();
   atualizar();
 }
+function alterarSexo(numero,sexo){
+  const atleta = dados.atletas.find(
+    a=>Number(a.numero)===Number(numero)
+  );
 
+  if(!atleta) return;
+
+  atleta.sexo = sexo;
+
+  salvar();
+  atualizar();
+}
 function registrarChegada(numero){
   if(dados.eventoFinalizado){
     alert("O evento está finalizado.");
@@ -371,7 +395,10 @@ function registrarChegada(numero){
     return;
   }
 
-  const atleta = dados.atletas.find(a=>Number(a.numero)===Number(numero));
+  const atleta = dados.atletas.find(
+    a=>Number(a.numero)===Number(numero)
+  );
+
   if(!atleta) return;
 
   if(!confirm("Registrar a chegada do atleta "+atleta.nome+"?")) return;
@@ -381,12 +408,15 @@ function registrarChegada(numero){
   dados.chegadas.push({
     numero:atleta.numero,
     nome:atleta.nome,
+    sexo:atleta.sexo || "Não informado",
     faixaEtaria:atleta.faixaEtaria || "Não informada",
     tempo:tempo,
     horario:new Date().toISOString()
   });
 
-  dados.atletas = dados.atletas.filter(a=>Number(a.numero)!==Number(numero));
+  dados.atletas = dados.atletas.filter(
+    a=>Number(a.numero)!==Number(numero)
+  );
 
   salvar();
   atualizar();
@@ -427,11 +457,12 @@ function desfazer(){
 
   if(!confirm("Deseja desfazer a última chegada registrada?")) return;
 
-  const ultima = dados.chegadas.pop();
+  const ultima=dados.chegadas.pop();
 
   dados.atletas.push({
     numero:ultima.numero,
     nome:ultima.nome,
+    sexo:ultima.sexo || "Não informado",
     faixaEtaria:ultima.faixaEtaria || "Não informada"
   });
 
@@ -515,14 +546,27 @@ function criarTabela(lista){
   }
 
   let html='<table><thead><tr>'+
-    '<th>Pos.</th><th>Nº</th><th>Atleta</th><th>Faixa</th><th>Tempo</th>'+
+    '<th>Pos.</th><th>Nº</th><th>Atleta</th>'+
+    '<th>Sexo</th><th>Faixa</th><th>Tempo</th>'+
     '</tr></thead><tbody>';
 
   lista.forEach((a,i)=>{
+    const opcoesSexo=[
+      '<option value="">Não informado</option>',
+      '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
+      '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
+    ].join("");
+
     html+='<tr>'+
       '<td>'+(i+1)+'º</td>'+
       '<td>'+a.numero+'</td>'+
       '<td>'+escapar(a.nome)+'</td>'+
+      '<td>'+
+      '<select '+(dados.eventoFinalizado?'disabled':'')+
+      ' onchange="alterarSexoChegada('+Number(a.numero)+',this.value)">'+
+      opcoesSexo+
+      '</select>'+
+      '</td>'+
       '<td>'+escapar(a.faixaEtaria || "Não informada")+'</td>'+
       '<td class="resultado">'+formatarTempo(a.tempo)+'</td>'+
       '</tr>';
@@ -531,36 +575,98 @@ function criarTabela(lista){
   html+='</tbody></table>';
   return html;
 }
+function alterarSexoChegada(numero,sexo){
+  const atleta = dados.chegadas.find(
+    a=>Number(a.numero)===Number(numero)
+  );
 
+  if(!atleta) return;
+
+  atleta.sexo = sexo;
+
+  salvar();
+  atualizar();
+}
 function mostrarClassificacao(){
-  const lista = [...dados.chegadas].sort((a,b)=>a.tempo-b.tempo);
 
-  document.getElementById("classificacao").innerHTML =
-    criarTabela(lista);
+  const lista=[...dados.chegadas].sort(
+    (a,b)=>a.tempo-b.tempo
+  );
 
-  let html="";
+  const masculinos=lista.filter(
+    a=>a.sexo==="Masculino"
+  );
+
+  const femininos=lista.filter(
+    a=>a.sexo==="Feminino"
+  );
+
+  const geralMasculina=masculinos.slice(0,5);
+  const geralFeminina=femininos.slice(0,5);
+
+  const faixaMasculina=masculinos.slice(5);
+  const faixaFeminina=femininos.slice(5);
+
+  let geral="";
+
+  geral+='<h3 style="color:#ff7900">GERAL MASCULINA — TOP 5</h3>';
+  geral+=criarTabela(geralMasculina);
+
+  geral+='<h3 style="color:#ff7900">GERAL FEMININA — TOP 5</h3>';
+  geral+=criarTabela(geralFeminina);
+
+  document.getElementById("classificacao").innerHTML=geral;
+
+  let faixas="";
+
+  faixas+='<h3 style="color:#ff7900">MASCULINO — CLASSIFICAÇÃO POR FAIXA</h3>';
 
   FAIXAS.forEach(faixa=>{
-    const grupo=lista.filter(a=>a.faixaEtaria===faixa);
+    const grupo=faixaMasculina.filter(
+      a=>a.faixaEtaria===faixa
+    );
 
-    html+='<h3 style="color:#ff7900">'+faixa+'</h3>';
-
-    if(grupo.length){
-      html+=criarTabela(grupo);
-    }else{
-      html+='<p class="info">Nenhum atleta nesta faixa.</p>';
-    }
+    faixas+='<h4 style="color:#ff7900">'+faixa+'</h4>';
+    faixas+=criarTabela(grupo);
   });
 
-  const semFaixa=lista.filter(a=>!FAIXAS.includes(a.faixaEtaria));
+  const masculinoSemFaixa=faixaMasculina.filter(
+    a=>!a.faixaEtaria || a.faixaEtaria==="Não informada"
+  );
 
-  if(semFaixa.length){
-    html+='<h3 style="color:#ff7900">Não informada</h3>'+criarTabela(semFaixa);
+  faixas+='<h4 style="color:#ff7900">FAIXA ETÁRIA NÃO INFORMADA</h4>';
+  faixas+=criarTabela(masculinoSemFaixa);
+
+  faixas+='<h3 style="color:#ff7900">FEMININO — CLASSIFICAÇÃO POR FAIXA</h3>';
+
+  FAIXAS.forEach(faixa=>{
+    const grupo=faixaFeminina.filter(
+      a=>a.faixaEtaria===faixa
+    );
+
+    faixas+='<h4 style="color:#ff7900">'+faixa+'</h4>';
+    faixas+=criarTabela(grupo);
+  });
+
+  const femininoSemFaixa=faixaFeminina.filter(
+    a=>!a.faixaEtaria || a.faixaEtaria==="Não informada"
+  );
+
+  faixas+='<h4 style="color:#ff7900">FAIXA ETÁRIA NÃO INFORMADA</h4>';
+  faixas+=criarTabela(femininoSemFaixa);
+
+  const semSexo=lista.filter(
+    a=>a.sexo!=="Masculino" && a.sexo!=="Feminino"
+  );
+
+  if(semSexo.length){
+    faixas+='<h3 style="color:#ff7900">ATLETAS COM SEXO NÃO INFORMADO</h3>';
+    faixas+=criarTabela(semSexo);
+    faixas+='<p class="aviso">Estes atletas precisam ter o sexo identificado para entrar nas classificações masculina ou feminina.</p>';
   }
 
-  document.getElementById("classificacaoFaixas").innerHTML=html;
+  document.getElementById("classificacaoFaixas").innerHTML=faixas;
 }
-
 function mostrarAtletas(){
   const div=document.getElementById("listaAtletas");
 
@@ -575,20 +681,30 @@ function mostrarAtletas(){
           ...FAIXAS.map(f=>'<option value="'+f+'" '+(a.faixaEtaria===f?'selected':'')+'>'+f+'</option>')
         ].join("");
 
+        const opcoesSexo=[
+          '<option value="">Selecione o sexo</option>',
+          '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
+          '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
+        ].join("");
+
         return '<div class="card" style="margin:0;padding:8px;text-align:center">'+
           '<button class="atleta" style="width:100%" '+
           (dados.eventoFinalizado?'disabled':'')+
           ' onclick="registrarChegada('+Number(a.numero)+')">'+
           '<strong>'+Number(a.numero)+'</strong>'+
           '<small>'+escapar(a.nome)+'</small>'+
+          '<small>'+escapar(a.sexo || "Sexo não informado")+'</small>'+
           '<small>'+escapar(a.faixaEtaria || "Não informada")+'</small>'+
           '</button>'+
+          '<label>Corrigir sexo</label>'+
+          '<select '+(dados.eventoFinalizado?'disabled':'')+
+          ' onchange="alterarSexo('+Number(a.numero)+',this.value)">'+opcoesSexo+'</select>'+
           '<label>Corrigir faixa</label>'+
-          '<button class="danger" style="width:100%" '+
-'onclick="excluirAtleta('+Number(a.numero)+')">'+
-'EXCLUIR ATLETA</button>'+
           '<select '+(dados.eventoFinalizado?'disabled':'')+
           ' onchange="alterarFaixa('+Number(a.numero)+',this.value)">'+opcoes+'</select>'+
+          '<button class="danger" style="width:100%" '+
+          'onclick="excluirAtleta('+Number(a.numero)+')">'+
+          'EXCLUIR ATLETA</button>'+
           '</div>';
       }).join("");
   }
@@ -597,7 +713,6 @@ function mostrarAtletas(){
     "Atletas aguardando: "+dados.atletas.length+
     " | Chegadas registradas: "+dados.chegadas.length;
 }
-
 
 function mostrarHistorico(){
   const div=document.getElementById("historico");
@@ -629,7 +744,10 @@ function mostrarHistorico(){
 
 
 function verHistorico(id){
-  const e=dados.historicoEventos.find(x=>Number(x.id)===Number(id));
+  const e=dados.historicoEventos.find(
+    x=>Number(x.id)===Number(id)
+  );
+
   if(!e) return;
 
   const div=document.getElementById("historico-"+id);
@@ -641,10 +759,65 @@ function verHistorico(id){
     return;
   }
 
-  const lista=[...(e.chegadas||[])].sort((a,b)=>a.tempo-b.tempo);
-  div.innerHTML=criarTabela(lista);
+  const lista=[...(e.chegadas||[])].sort(
+    (a,b)=>a.tempo-b.tempo
+  );
+
+  div.innerHTML=criarTabelaHistorico(lista,e.id);
   div.classList.remove("oculto");
 }
+
+function criarTabelaHistorico(lista,idEvento){
+  if(!lista.length){
+    return '<p class="info">Nenhum resultado registrado.</p>';
+  }
+
+  let html='<table><thead><tr>'+
+    '<th>Pos.</th><th>Nº</th><th>Atleta</th>'+
+    '<th>Sexo</th><th>Faixa</th><th>Tempo</th>'+
+    '</tr></thead><tbody>';
+
+  lista.forEach((a,i)=>{
+    const opcoes=[
+      '<option value="">Não informado</option>',
+      '<option value="Masculino" '+(a.sexo==="Masculino"?'selected':'')+'>Masculino</option>',
+      '<option value="Feminino" '+(a.sexo==="Feminino"?'selected':'')+'>Feminino</option>'
+    ].join("");
+
+    html+='<tr>'+
+      '<td>'+(i+1)+'º</td>'+
+      '<td>'+a.numero+'</td>'+
+      '<td>'+escapar(a.nome)+'</td>'+
+      '<td><select onchange="alterarSexoHistorico('+Number(idEvento)+','+Number(a.numero)+',this.value)">'+opcoes+'</select></td>'+
+      '<td>'+escapar(a.faixaEtaria || "Não informada")+'</td>'+
+      '<td class="resultado">'+formatarTempo(a.tempo)+'</td>'+
+      '</tr>';
+  });
+
+  html+='</tbody></table>';
+  return html;
+}
+
+function alterarSexoHistorico(idEvento,numero,sexo){
+  const evento=dados.historicoEventos.find(
+    e=>Number(e.id)===Number(idEvento)
+  );
+
+  if(!evento) return;
+
+  const atleta=(evento.chegadas||[]).find(
+    a=>Number(a.numero)===Number(numero)
+  );
+
+  if(!atleta) return;
+
+  atleta.sexo=sexo;
+  salvar();
+}
+
+
+
+
 
 function escapar(texto){
   return String(texto??"").replace(/[&<>"']/g,c=>({
@@ -667,17 +840,23 @@ function baixarCSV(nome,linhas){
 }
 
 function exportar(){
-  const lista=[...dados.chegadas].sort((a,b)=>a.tempo-b.tempo);
+  const lista=[...dados.chegadas].sort(
+    (a,b)=>a.tempo-b.tempo
+  );
 
   const linhas=[
-    ["Posição","Número","Nome","Faixa Etária","Tempo","Horário"]
+    ["Posição","Número","Nome","Sexo","Faixa Etária","Tempo","Horário"]
   ];
 
   lista.forEach((a,i)=>{
     linhas.push([
-      i+1,a.numero,a.nome,a.faixaEtaria,
+      i+1,
+      a.numero,
+      a.nome,
+      a.sexo || "Não informado",
+      a.faixaEtaria || "Não informada",
       formatarTempo(a.tempo),
-      new Date(a.horario).toLocaleString("pt-BR")
+      a.horario ? new Date(a.horario).toLocaleString("pt-BR") : ""
     ]);
   });
 
@@ -685,21 +864,32 @@ function exportar(){
 }
 
 function exportarHistorico(id){
-  const e=dados.historicoEventos.find(x=>Number(x.id)===Number(id));
+  const e=dados.historicoEventos.find(
+    x=>Number(x.id)===Number(id)
+  );
+
   if(!e) return;
 
-  const lista=[...(e.chegadas||[])].sort((a,b)=>a.tempo-b.tempo);
+  const lista=[...(e.chegadas||[])].sort(
+    (a,b)=>a.tempo-b.tempo
+  );
 
   const linhas=[
     ["Evento",e.nome],
-    ["Posição","Número","Nome","Faixa Etária","Tempo","Horário"]
+    ["Posição","Número","Nome","Sexo","Faixa Etária","Tempo","Horário"]
   ];
 
   lista.forEach((a,i)=>{
     linhas.push([
-      i+1,a.numero,a.nome,a.faixaEtaria,
+      i+1,
+      a.numero,
+      a.nome,
+      a.sexo || "Não informado",
+      a.faixaEtaria || "Não informada",
       formatarTempo(a.tempo),
-      a.horario?new Date(a.horario).toLocaleString("pt-BR"):""
+      a.horario
+        ?new Date(a.horario).toLocaleString("pt-BR")
+        :""
     ]);
   });
 
