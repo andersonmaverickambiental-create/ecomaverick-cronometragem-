@@ -101,7 +101,22 @@ th{color:#ff7900}
 
 <div class="card">
   <h2>Cadastro de atletas</h2>
+<div class="card">
+  <h2>Resultados on-line</h2>
 
+  <p class="info">
+    Publique os resultados para que atletas e público acompanhem
+    a competição pelo celular ou pela televisão.
+  </p>
+
+  <button class="green" onclick="publicarResultados()">
+    PUBLICAR RESULTADOS
+  </button>
+
+  <div id="statusPublicacao" class="info">
+    Resultados ainda não publicados.
+  </div>
+</div>
   <label>Número do atleta</label>
   <input id="numero" type="number" min="1" max="9999" placeholder="Ex.: 25">
 
@@ -166,6 +181,11 @@ th{color:#ff7900}
 
 <script>
 const CHAVE = "ecomaverick_dados_v3";
+  const URL_PUBLICACAO =
+"https://script.google.com/macros/s/AKfycbwauXauTb8UE2Wu9QlUD-7zHPi4HDQ9D6eFVAhwvY9SYC1r-C66L4S_V0n2ovsLWKYc-Q/exec";
+
+const URL_RESULTADOS =
+"https://andersonmaverickambiental-create.github.io/ecomaverick-cronometragem-/resultados.html";
 const CHAVE_ANTIGA = "ecomaverick_dados_v2";
 
 const FAIXAS = [
@@ -862,7 +882,78 @@ function exportar(){
 
   baixarCSV("ecomaverick-resultados.csv",linhas);
 }
+async function publicarResultados(){
 
+  if(!dados.eventoAtual || !dados.eventoAtual.id){
+    alert("Não foi possível identificar o evento.");
+    return;
+  }
+
+  if(!dados.chegadas.length){
+    alert("Ainda não existem chegadas para publicar.");
+    return;
+  }
+
+  const chave = prompt(
+    "Digite sua chave de publicação:"
+  );
+
+  if(!chave) return;
+
+  const confirmar = confirm(
+    "Publicar os resultados de " +
+    dados.eventoAtual.nome +
+    "?\n\nTotal de chegadas: " +
+    dados.chegadas.length
+  );
+
+  if(!confirmar) return;
+
+  const envio = {
+    chave: chave,
+    eventoId: String(dados.eventoAtual.id),
+    evento: dados.eventoAtual.nome,
+    chegadas: dados.chegadas
+  };
+
+  const status = document.getElementById("statusPublicacao");
+
+  status.textContent = "Enviando resultados...";
+
+  try{
+
+    await fetch(URL_PUBLICACAO,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{
+        "Content-Type":"text/plain;charset=UTF-8"
+      },
+      body:JSON.stringify(envio)
+    });
+
+    const link = URL_RESULTADOS +
+      "?eventoId=" +
+      encodeURIComponent(dados.eventoAtual.id);
+
+    status.innerHTML =
+      "Solicitação de publicação enviada.<br>" +
+      "Link do evento: <a href='"+link+
+      "' target='_blank' style='color:#ff7900'>"+
+      "ABRIR RESULTADOS</a>";
+
+    alert(
+      "Solicitação enviada!\n\n" +
+      "O link público será validado na próxima etapa."
+    );
+
+  }catch(erro){
+
+    status.textContent =
+      "Não foi possível enviar. Verifique a conexão com a internet.";
+
+    alert("Erro ao enviar os resultados: " + erro.message);
+  }
+}
 function exportarHistorico(id){
   const e=dados.historicoEventos.find(
     x=>Number(x.id)===Number(id)
