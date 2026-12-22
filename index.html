@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151515">
+ <link rel="manifest" href="./manifest.json">
 <title>Ecomaverick Cronometragem 5.0 — Teste local</title>
 <style>
 :root{color-scheme:dark;--bg:#151515;--panel:#232323;--line:#3c3c3c;--muted:#b9b9b9;--accent:#ff7900}
@@ -2249,7 +2250,23 @@ window.addEventListener("storage",ev=>{
 render();
 
 setInterval(clockTick,50);
+if ("serviceWorker" in navigator) {
 
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker.register("./sw.js")
+
+      .then(() => {
+        console.log("Ecomaverick 5.0 - Service Worker ativo");
+      })
+
+      .catch(erro => {
+        console.error("Erro no Service Worker:", erro);
+      });
+
+  });
+
+}
 </script>
 </body>
 </html>
