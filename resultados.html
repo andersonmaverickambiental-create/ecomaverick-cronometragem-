@@ -93,7 +93,10 @@ const URL_API =
 
 const parametros = new URLSearchParams(location.search);
 const eventoId = parametros.get("eventoId");
+function formatarTempo(valor){
 
+  return String(valor);
+}
 function escapar(valor){
   return String(valor ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;",
@@ -125,7 +128,7 @@ function tabela(titulo, atletas){
               <td>${i+1}º</td>
               <td>${escapar(a.numero)}</td>
               <td>${escapar(a.nome)}</td>
-              <td>${escapar(a.tempo)}</td>
+              <td>${escapar(formatarTempo(a.tempo))}</td>
             </tr>
           `).join("")}
         </tbody>
@@ -135,10 +138,10 @@ function tabela(titulo, atletas){
 
 function montarClassificacao(chegadas){
   const homens = chegadas.filter(a=>a.sexo==="Masculino")
-    .sort((a,b)=>String(a.tempo).localeCompare(String(b.tempo)));
+   .sort((a,b)=>Number(a.tempo)-Number(b.tempo));
 
   const mulheres = chegadas.filter(a=>a.sexo==="Feminino")
-    .sort((a,b)=>String(a.tempo).localeCompare(String(b.tempo)));
+    .sort((a,b)=>Number(a.tempo)-Number(b.tempo));
 
   const outros = chegadas.filter(a=>
     a.sexo!=="Masculino" && a.sexo!=="Feminino"
