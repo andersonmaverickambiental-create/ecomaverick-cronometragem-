@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171717">
+<title>Ecomaverick | Resultados Online</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:16px;
+  background:#171717;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  text-align:center;
+  padding:20px 10px;
+  border-bottom:2px solid #ff7900;
+}
+h1{color:#ff7900;margin:0 0 8px}
+h2{color:#ff7900;font-size:19px}
+.info{color:#bbb;text-align:center}
+.card{
+  background:#252525;
+  border:1px solid #444;
+  border-radius:12px;
+  padding:16px;
+  margin:16px auto;
+  max-width:900px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+}
+th,td{
+  padding:10px 6px;
+  border-bottom:1px solid #444;
+  text-align:left;
+}
+th{color:#ff7900}
+button{
+  background:#ff7900;
+  color:#111;
+  border:0;
+  padding:12px 18px;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#atualizacao{
+  color:#aaa;
+  text-align:center;
+  font-size:12px;
+}
+.tv body{font-size:22px}
+.tv h1{font-size:38px}
+.tv h2{font-size:27px}
+.tv th,.tv td{padding:16px}
+@media(max-width:600px){
+  body{padding:8px}
+  .card{padding:10px;overflow-x:auto}
+  th,td{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ECOMAVERICK</h1>
+  <div>CRONOMETRAGEM ESPORTIVA</div>
+  <h2>RESULTADOS ONLINE</h2>
+</header>
+
+<div class="card">
+  <h2 id="nomeEvento">Carregando evento...</h2>
+  <p class="info" id="status">Consultando resultados...</p>
+  <p id="atualizacao"></p>
+  <button onclick="atualizarResultados()">ATUALIZAR RESULTADOS</button>
+  <button onclick="modoTV()">MODO TV</button>
+</div>
+
+<div id="classificacoes"></div>
+
+<script>
+const URL_API =
+"https://script.google.com/macros/s/AKfycbwauXauTb8UE2Wu9QlUD-7zHPi4HDQ9D6eFVAhwvY9SYC1r-C66L4S_V0n2ovsLWKYc-Q/exec";
+
+const parametros = new URLSearchParams(location.search);
+const eventoId = parametros.get("eventoId");
+
+function escapar(valor){
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function tabela(titulo, atletas){
+  if(!atletas.length) return "";
+
+  return `
+    <div class="card">
+      <h2>${escapar(titulo)}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Pos.</th>
+            <th>Nº</th>
+            <th>Atleta</th>
+            <th>Tempo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${atletas.map((a,i)=>`
+            <tr>
+              <td>${i+1}º</td>
+              <td>${escapar(a.numero)}</td>
+              <td>${escapar(a.nome)}</td>
+              <td>${escapar(a.tempo)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function montarClassificacao(chegadas){
+  const homens = chegadas.filter(a=>a.sexo==="Masculino")
+    .sort((a,b)=>String(a.tempo).localeCompare(String(b.tempo)));
+
+  const mulheres = chegadas.filter(a=>a.sexo==="Feminino")
+    .sort((a,b)=>String(a.tempo).localeCompare(String(b.tempo)));
+
+  const outros = chegadas.filter(a=>
+    a.sexo!=="Masculino" && a.sexo!=="Feminino"
+  );
+
+  let html = "";
+  html += tabela("GERAL MASCULINA",homens.slice(0,5));
+  html += tabela("GERAL FEMININA",mulheres.slice(0,5));
+
+  function faixas(lista){
+    const grupos={};
+
+    lista.slice(5).forEach(a=>{
+      const faixa=a.faixaEtaria || "Faixa não informada";
+      if(!grupos[faixa]) grupos[faixa]=[];
+      grupos[faixa].push(a);
+    });
+
+    Object.keys(grupos).sort().forEach(faixa=>{
+      html += tabela(faixa,grupos[faixa]);
+    });
+  }
+
+  faixas(homens);
+  faixas(mulheres);
+
+  if(outros.length){
+    html += tabela("OUTROS / SEXO NÃO INFORMADO",outros);
+  }
+
+  return html || '<div class="card">Nenhuma chegada registrada.</div>';
+}
+
+function atualizarResultados(){
+  if(!eventoId){
+    document.getElementById("status").textContent =
+      "Link sem identificação do evento.";
+    return;
+  }
+
+  const callback = "resultadoCallback";
+
+  window[callback] = function(resposta){
+    if(!resposta || !resposta.sucesso){
+      document.getElementById("status").textContent =
+        "Não foi possível consultar os resultados.";
+      return;
+    }
+
+    document.getElementById("nomeEvento").textContent =
+      resposta.evento || "Resultados da competição";
+
+    document.getElementById("status").textContent =
+      resposta.chegadas.length + " chegada(s) publicada(s).";
+
+    document.getElementById("classificacoes").innerHTML =
+      montarClassificacao(resposta.chegadas);
+
+    document.getElementById("atualizacao").textContent =
+      "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+
+    delete window[callback];
+  };
+
+  const script=document.createElement("script");
+  script.src=URL_API+
+    "?eventoId="+encodeURIComponent(eventoId)+
+    "&callback="+callback+
+    "&t="+Date.now();
+
+  script.onerror=function(){
+    document.getElementById("status").textContent =
+      "Erro de conexão. Tente atualizar.";
+  };
+
+  document.body.appendChild(script);
+}
+
+function modoTV(){
+  document.documentElement.classList.toggle("tv");
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen?.();
+  }else{
+    document.exitFullscreen?.();
+  }
+}
+
+atualizarResultados();
+setInterval(atualizarResultados,15000);
+</script>
+
+</body>
+</html>
