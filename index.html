@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Sistema de cronometragem esportiva Ecomaverick">
+  <title>Ecomaverick Cronometragem</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #171717;
+      color: white;
+    }
+
+    header {
+      padding: 25px 15px;
+      text-align: center;
+      border-bottom: 3px solid #f28c28;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 27px;
+    }
+
+    header span {
+      color: #f28c28;
+    }
+
+    header p {
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    .painel {
+      background: #262626;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .tempo {
+      font-size: 48px;
+      font-weight: bold;
+      color: #f28c28;
+      margin: 20px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+
+    .iniciar { background: #f28c28; color: #171717; }
+    .parar { background: #b52d2d; color: white; }
+    .volta { background: #444; color: white; }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 17px;
+      margin: 8px 0;
+    }
+
+    h2 { color: #f28c28; }
+
+    .registro {
+      background: #333;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 7px 0;
+      text-align: left;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>ECOMAVERICK <span>CRONOMETRAGEM</span></h1>
+  <p>SISTEMA DE CRONOMETRAGEM ESPORTIVA</p>
+</header>
+
+<main>
+
+  <section class="painel">
+    <h2>CRONÔMETRO OFICIAL</h2>
+
+    <div class="tempo" id="tempo">00:00:00.00</div>
+
+    <button class="iniciar" onclick="iniciar()">INICIAR PROVA</button>
+    <button class="parar" onclick="parar()">ENCERRAR CRONÔMETRO</button>
+    <button class="volta" onclick="zerar()">ZERAR CRONÔMETRO</button>
+  </section>
+
+  <section class="painel">
+    <h2>REGISTRO DE CHEGADA</h2>
+
+    <input id="atleta" type="text"
+      placeholder="Número de peito do atleta"
+      inputmode="numeric">
+
+    <button class="iniciar" onclick="registrar()">
+      REGISTRAR CHEGADA
+    </button>
+  </section>
+
+  <section class="painel">
+    <h2>RESULTADOS</h2>
+    <div id="resultados">Nenhum atleta registrado.</div>
+    <button class="volta" onclick="exportar()">
+      EXPORTAR RESULTADOS CSV
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  ECOMAVERICK EVENTOS ESPORTIVOS<br>
+  Tecnologia a serviço do esporte e da aventura.
+</footer>
+
+<script>
+  let inicio = null;
+  let intervalo = null;
+  let decorrido = 0;
+  let rodando = false;
+  let chegadas = [];
+
+  function formatar(ms) {
+    let cent = Math.floor(ms / 10) % 100;
+    let seg = Math.floor(ms / 1000) % 60;
+    let min = Math.floor(ms / 60000) % 60;
+    let hora = Math.floor(ms / 3600000);
+
+    return String(hora).padStart(2,'0') + ':' +
+      String(min).padStart(2,'0') + ':' +
+      String(seg).padStart(2,'0') + '.' +
+      String(cent).padStart(2,'0');
+  }
+
+  function atualizar() {
+    let total = decorrido +
+      (rodando ? Date.now() - inicio : 0);
+
+    document.getElementById('tempo').textContent =
+      formatar(total);
+  }
+
+  function iniciar() {
+    if (rodando) return;
+    inicio = Date.now();
+    rodando = true;
+    intervalo = setInterval(atualizar, 30);
+  }
+
+  function parar() {
+    if (!rodando) return;
+    decorrido += Date.now() - inicio;
+    rodando = false;
+    clearInterval(intervalo);
+    atualizar();
+  }
+
+  function zerar() {
+    parar();
+    decorrido = 0;
+    inicio = null;
+    atualizar();
+  }
+
+  function registrar() {
+    let numero = document.getElementById('atleta').value.trim();
+
+    if (!numero) {
+      alert('Informe o número do atleta.');
+      return;
+    }
+
+    let tempo = decorrido +
+      (rodando ? Date.now() - inicio : 0);
+
+    chegadas.push({
+      numero: numero,
+      tempo: tempo,
+      horario: new Date().toLocaleString('pt-BR')
+    });
+
+    document.getElementById('atleta').value = '';
+    mostrarResultados();
+  }
+
+  function mostrarResultados() {
+    let area = document.getElementById('resultados');
+    area.innerHTML = '';
+
+    chegadas.forEach((item, i) => {
+      let div = document.createElement('div');
+      div.className = 'registro';
+      div.textContent = 'Atleta ' + item.numero +
+        ' | ' + formatar(item.tempo);
+      area.appendChild(div);
+    });
+  }
+
+  function exportar() {
+    let linhas = [
+      ['Atleta', 'Tempo', 'Horario'],
+      ...chegadas.map(a => [
+        a.numero, formatar(a.tempo), a.horario
+      ])
+    ];
+
+    let csv = '\uFEFF' + linhas.map(l =>
+      l.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';')
+    ).join('\n');
+
+    let blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+    let url = URL.createObjectURL(blob);
+    let link = document.createElement('a');
+    link.href = url;
+    link.download = 'resultados-ecomaverick.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
