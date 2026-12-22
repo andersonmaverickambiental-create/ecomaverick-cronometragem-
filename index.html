@@ -1,257 +1,510 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#171717">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="description" content="Sistema de cronometragem esportiva Ecomaverick">
-  <title>Ecomaverick Cronometragem</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="Cronometragem Ecomaverick">
+<link rel="manifest" href="./manifest.json">
+<title>Ecomaverick Cronometragem</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing:border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #171717;
-      color: white;
-    }
+body {
+  margin:0;
+  background:#171717;
+  color:white;
+  font-family:Arial,sans-serif;
+}
 
-    header {
-      padding: 25px 15px;
-      text-align: center;
-      border-bottom: 3px solid #f28c28;
-    }
+header {
+  background:#222;
+  padding:20px 10px;
+  text-align:center;
+  border-bottom:4px solid #f28c28;
+}
 
-    header h1 {
-      margin: 0;
-      font-size: 27px;
-    }
+header h1 { margin:0; font-size:23px; }
+header span { color:#f28c28; }
+header p { color:#aaa; font-size:11px; }
 
-    header span {
-      color: #f28c28;
-    }
+main {
+  max-width:850px;
+  margin:auto;
+  padding:14px;
+}
 
-    header p {
-      font-size: 12px;
-      color: #ccc;
-    }
+.painel {
+  background:#262626;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:15px;
+}
 
-    main {
-      max-width: 650px;
-      margin: auto;
-      padding: 18px;
-    }
+h2 {
+  color:#f28c28;
+  font-size:18px;
+  margin-top:0;
+}
 
-    .painel {
-      background: #262626;
-      padding: 20px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
+input {
+  width:100%;
+  padding:14px;
+  margin:6px 0;
+  border:0;
+  border-radius:8px;
+  font-size:17px;
+}
 
-    .tempo {
-      font-size: 48px;
-      font-weight: bold;
-      color: #f28c28;
-      margin: 20px 0;
-      font-variant-numeric: tabular-nums;
-    }
+button {
+  border:0;
+  border-radius:8px;
+  padding:13px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
 
-    button {
-      border: none;
-      border-radius: 9px;
-      padding: 15px;
-      font-size: 16px;
-      font-weight: bold;
-      width: 100%;
-      margin: 5px 0;
-      cursor: pointer;
-    }
+.acao {
+  width:100%;
+  background:#f28c28;
+  color:#171717;
+  margin-top:8px;
+}
 
-    .iniciar { background: #f28c28; color: #171717; }
-    .parar { background: #b52d2d; color: white; }
-    .volta { background: #444; color: white; }
+.controles {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
 
-    input {
-      width: 100%;
-      padding: 15px;
-      border-radius: 8px;
-      border: none;
-      font-size: 17px;
-      margin: 8px 0;
-    }
+.controles button { width:100%; }
 
-    h2 { color: #f28c28; }
+.iniciar { background:#f28c28; }
+.parar { background:#b52d2d; color:white; }
+.zerar { background:#555; color:white; }
 
-    .registro {
-      background: #333;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 7px 0;
-      text-align: left;
-    }
+#tempo {
+  color:#f28c28;
+  font-size:clamp(34px,9vw,55px);
+  text-align:center;
+  font-weight:bold;
+  font-variant-numeric:tabular-nums;
+  margin:18px 0;
+}
 
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #999;
-      font-size: 12px;
-    }
-  </style>
+.contagem {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  text-align:center;
+}
+
+.contagem div {
+  background:#383838;
+  padding:12px;
+  border-radius:9px;
+}
+
+.contagem strong {
+  display:block;
+  font-size:27px;
+  color:#f28c28;
+}
+
+#grade {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+
+.atleta {
+  min-height:85px;
+  background:#383838;
+  color:white;
+  border:1px solid #555;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  padding:8px 3px;
+  overflow-wrap:anywhere;
+}
+
+.atleta strong {
+  font-size:25px;
+  color:#f28c28;
+}
+
+.atleta span {
+  font-size:12px;
+  text-align:center;
+}
+
+.vazio {
+  color:#aaa;
+  text-align:center;
+  padding:20px;
+  grid-column:1/-1;
+}
+
+.resultado {
+  background:#383838;
+  padding:12px;
+  border-radius:8px;
+  margin:7px 0;
+  font-size:14px;
+}
+
+.secundario {
+  background:#444;
+  color:white;
+  width:100%;
+  margin-top:8px;
+}
+
+@media(min-width:600px) {
+  #grade { grid-template-columns:repeat(5,minmax(0,1fr)); }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <h1>ECOMAVERICK <span>CRONOMETRAGEM</span></h1>
-  <p>SISTEMA DE CRONOMETRAGEM ESPORTIVA</p>
+<h1>ECOMAVERICK <span>CRONOMETRAGEM</span></h1>
+<p>SISTEMA OFICIAL DE CRONOMETRAGEM ESPORTIVA</p>
 </header>
 
 <main>
 
-  <section class="painel">
-    <h2>CRONÔMETRO OFICIAL</h2>
+<section class="painel">
+<h2>CRONÔMETRO OFICIAL</h2>
+<div id="tempo">00:00:00.00</div>
 
-    <div class="tempo" id="tempo">00:00:00.00</div>
+<div class="controles">
+<button class="iniciar" onclick="iniciar()">INICIAR PROVA</button>
+<button class="parar" onclick="parar()">PAUSAR</button>
+</div>
+<button class="zerar acao" onclick="zerar()">ZERAR CRONÔMETRO</button>
+</section>
 
-    <button class="iniciar" onclick="iniciar()">INICIAR PROVA</button>
-    <button class="parar" onclick="parar()">ENCERRAR CRONÔMETRO</button>
-    <button class="volta" onclick="zerar()">ZERAR CRONÔMETRO</button>
-  </section>
+<section class="painel">
+<h2>CADASTRO DE ATLETAS</h2>
 
-  <section class="painel">
-    <h2>REGISTRO DE CHEGADA</h2>
+<input id="numero" type="number"
+min="1" max="200" step="1"
+placeholder="Número do atleta (1 a 200)"
+inputmode="numeric">
 
-    <input id="atleta" type="text"
-      placeholder="Número de peito do atleta"
-      inputmode="numeric">
+<input id="nome" type="text"
+maxlength="80"
+placeholder="Nome completo do atleta">
 
-    <button class="iniciar" onclick="registrar()">
-      REGISTRAR CHEGADA
-    </button>
-  </section>
+<button class="acao" onclick="cadastrar()">
+CADASTRAR ATLETA
+</button>
 
-  <section class="painel">
-    <h2>RESULTADOS</h2>
-    <div id="resultados">Nenhum atleta registrado.</div>
-    <button class="volta" onclick="exportar()">
-      EXPORTAR RESULTADOS CSV
-    </button>
-  </section>
+<p id="mensagem" style="color:#f28c28;text-align:center"></p>
+</section>
+
+<section class="painel">
+<h2>CONTROLE DE CHEGADA</h2>
+
+<div class="contagem">
+<div>
+<strong id="pendentes">0</strong>
+Pendentes
+</div>
+<div>
+<strong id="finalizados">0</strong>
+Finalizados
+</div>
+</div>
+
+<p style="color:#ccc;font-size:13px">
+Toque no número do atleta quando ele cruzar a linha de chegada.
+</p>
+
+<div id="grade"></div>
+</section>
+
+<section class="painel">
+<h2>RESULTADOS OFICIAIS</h2>
+<div id="resultados">Nenhuma chegada registrada.</div>
+
+<button class="acao" onclick="exportar()">
+EXPORTAR RESULTADOS CSV
+</button>
+
+<button class="secundario" onclick="desfazer()">
+DESFAZER ÚLTIMA CHEGADA
+</button>
+</section>
 
 </main>
 
-<footer>
-  ECOMAVERICK EVENTOS ESPORTIVOS<br>
-  Tecnologia a serviço do esporte e da aventura.
+<footer style="text-align:center;color:#999;padding:20px;font-size:12px">
+ECOMAVERICK EVENTOS ESPORTIVOS
+<br>ESPORTE • AVENTURA • NATUREZA
 </footer>
 
 <script>
-  let inicio = null;
-  let intervalo = null;
-  let decorrido = 0;
-  let rodando = false;
-  let chegadas = [];
+const CHAVE = "ecomaverick_dados_v2";
 
-  function formatar(ms) {
-    let cent = Math.floor(ms / 10) % 100;
-    let seg = Math.floor(ms / 1000) % 60;
-    let min = Math.floor(ms / 60000) % 60;
-    let hora = Math.floor(ms / 3600000);
+let dados = JSON.parse(localStorage.getItem(CHAVE) || "null") || {
+  atletas: [],
+  chegadas: [],
+  inicio: null,
+  acumulado: 0,
+  rodando: false
+};
 
-    return String(hora).padStart(2,'0') + ':' +
-      String(min).padStart(2,'0') + ':' +
-      String(seg).padStart(2,'0') + '.' +
-      String(cent).padStart(2,'0');
+function salvar() {
+  localStorage.setItem(CHAVE, JSON.stringify(dados));
+}
+
+function tempoAtual() {
+  return dados.acumulado +
+    (dados.rodando ? Date.now() - dados.inicio : 0);
+}
+
+function formatar(ms) {
+  let h = Math.floor(ms / 3600000);
+  let m = Math.floor(ms / 60000) % 60;
+  let s = Math.floor(ms / 1000) % 60;
+  let c = Math.floor(ms / 10) % 100;
+
+  return [h,m,s].map(x =>
+    String(x).padStart(2,"0")
+  ).join(":") + "." + String(c).padStart(2,"0");
+}
+
+function atualizarTempo() {
+  document.getElementById("tempo").textContent =
+    formatar(tempoAtual());
+}
+
+function iniciar() {
+  if (dados.rodando) return;
+
+  dados.inicio = Date.now();
+  dados.rodando = true;
+  salvar();
+  atualizarTempo();
+}
+
+function parar() {
+  if (!dados.rodando) return;
+
+  dados.acumulado = tempoAtual();
+  dados.inicio = null;
+  dados.rodando = false;
+  salvar();
+  atualizarTempo();
+}
+
+function zerar() {
+  if (!confirm("Deseja zerar o cronômetro? Os resultados registrados serão preservados.")) return;
+
+  dados.inicio = null;
+  dados.acumulado = 0;
+  dados.rodando = false;
+  salvar();
+  atualizarTempo();
+}
+
+function cadastrar() {
+  let n = Number(document.getElementById("numero").value);
+  let nome = document.getElementById("nome").value.trim();
+  let msg = document.getElementById("mensagem");
+
+  if (!Number.isInteger(n) || n < 1 || n > 200) {
+    msg.textContent = "Informe um número entre 1 e 200.";
+    return;
   }
 
-  function atualizar() {
-    let total = decorrido +
-      (rodando ? Date.now() - inicio : 0);
-
-    document.getElementById('tempo').textContent =
-      formatar(total);
+  if (!nome) {
+    msg.textContent = "Informe o nome do atleta.";
+    return;
   }
 
-  function iniciar() {
-    if (rodando) return;
-    inicio = Date.now();
-    rodando = true;
-    intervalo = setInterval(atualizar, 30);
+  if (dados.atletas.some(a => a.numero === n)) {
+    msg.textContent = "Este número já está cadastrado.";
+    return;
   }
 
-  function parar() {
-    if (!rodando) return;
-    decorrido += Date.now() - inicio;
-    rodando = false;
-    clearInterval(intervalo);
-    atualizar();
+  dados.atletas.push({
+    numero:n,
+    nome:nome
+  });
+
+  dados.atletas.sort((a,b) => a.numero-b.numero);
+
+  salvar();
+
+  document.getElementById("numero").value = "";
+  document.getElementById("nome").value = "";
+  msg.textContent = "Atleta cadastrado com sucesso!";
+
+  mostrar();
+}
+
+function registrarChegada(numero) {
+  let atleta = dados.atletas.find(a => a.numero === numero);
+
+  if (!atleta) return;
+
+  if (dados.chegadas.some(c => c.numero === numero)) return;
+
+  if (!dados.rodando && dados.acumulado === 0) {
+    alert("Inicie o cronômetro antes de registrar chegadas.");
+    return;
   }
 
-  function zerar() {
-    parar();
-    decorrido = 0;
-    inicio = null;
-    atualizar();
+  if (!confirm(
+    "Registrar chegada de " +
+    atleta.nome + " — número " +
+    String(numero).padStart(3,"0") + "?"
+  )) return;
+
+  let instante = tempoAtual();
+
+  dados.chegadas.push({
+    numero:numero,
+    nome:atleta.nome,
+    tempo:instante,
+    horario:new Date().toISOString()
+  });
+
+  salvar();
+  mostrar();
+}
+
+function mostrar() {
+  let grade = document.getElementById("grade");
+
+  let pendentes = dados.atletas.filter(a =>
+    !dados.chegadas.some(c => c.numero === a.numero)
+  );
+
+  document.getElementById("pendentes").textContent =
+    pendentes.length;
+
+  document.getElementById("finalizados").textContent =
+    dados.chegadas.length;
+
+  grade.innerHTML = "";
+
+  if (pendentes.length === 0) {
+    grade.innerHTML =
+      '<div class="vazio">Nenhum atleta pendente.</div>';
   }
 
-  function registrar() {
-    let numero = document.getElementById('atleta').value.trim();
+  pendentes.forEach(a => {
+    let botao = document.createElement("button");
+    botao.className = "atleta";
 
-    if (!numero) {
-      alert('Informe o número do atleta.');
-      return;
-    }
+    let numero = document.createElement("strong");
+    numero.textContent = String(a.numero).padStart(3,"0");
 
-    let tempo = decorrido +
-      (rodando ? Date.now() - inicio : 0);
+    let nome = document.createElement("span");
+    nome.textContent = a.nome;
 
-    chegadas.push({
-      numero: numero,
-      tempo: tempo,
-      horario: new Date().toLocaleString('pt-BR')
-    });
+    botao.appendChild(numero);
+    botao.appendChild(nome);
 
-    document.getElementById('atleta').value = '';
-    mostrarResultados();
+    botao.onclick = () => registrarChegada(a.numero);
+
+    grade.appendChild(botao);
+  });
+
+  let area = document.getElementById("resultados");
+  area.innerHTML = "";
+
+  let classificados = [...dados.chegadas].sort(
+    (a,b) => a.tempo-b.tempo
+  );
+
+  if (!classificados.length) {
+    area.textContent = "Nenhuma chegada registrada.";
   }
 
-  function mostrarResultados() {
-    let area = document.getElementById('resultados');
-    area.innerHTML = '';
+  classificados.forEach((a,i) => {
+    let div = document.createElement("div");
+    div.className = "resultado";
 
-    chegadas.forEach((item, i) => {
-      let div = document.createElement('div');
-      div.className = 'registro';
-      div.textContent = 'Atleta ' + item.numero +
-        ' | ' + formatar(item.tempo);
-      area.appendChild(div);
-    });
+    div.textContent =
+      (i+1) + "º lugar | " +
+      String(a.numero).padStart(3,"0") +
+      " — " + a.nome +
+      " | " + formatar(a.tempo);
+
+    area.appendChild(div);
+  });
+}
+
+function desfazer() {
+  if (!dados.chegadas.length) {
+    alert("Não existem chegadas para desfazer.");
+    return;
   }
 
-  function exportar() {
-    let linhas = [
-      ['Atleta', 'Tempo', 'Horario'],
-      ...chegadas.map(a => [
-        a.numero, formatar(a.tempo), a.horario
-      ])
-    ];
+  if (!confirm("Deseja desfazer a última chegada?")) return;
 
-    let csv = '\uFEFF' + linhas.map(l =>
-      l.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(';')
-    ).join('\n');
+  dados.chegadas.pop();
+  salvar();
+  mostrar();
+}
 
-    let blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
-    let url = URL.createObjectURL(blob);
-    let link = document.createElement('a');
-    link.href = url;
-    link.download = 'resultados-ecomaverick.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  }
+function exportar() {
+  let linhas = [
+    ["Posição","Número","Atleta","Tempo","Horário"]
+  ];
+
+  let lista = [...dados.chegadas].sort(
+    (a,b) => a.tempo-b.tempo
+  );
+
+  lista.forEach((a,i) => {
+    linhas.push([
+      i+1,
+      String(a.numero).padStart(3,"0"),
+      a.nome,
+      formatar(a.tempo),
+      a.horario
+    ]);
+  });
+
+  let csv = "\uFEFF" + linhas.map(l =>
+    l.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(";")
+  ).join("\n");
+
+  let blob = new Blob([csv], {
+    type:"text/csv;charset=utf-8"
+  });
+
+  let url = URL.createObjectURL(blob);
+  let link = document.createElement("a");
+
+  link.href = url;
+  link.download = "ecomaverick-resultados.csv";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+setInterval(atualizarTempo,100);
+atualizarTempo();
+mostrar();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
 </script>
 
 </body>
